@@ -1,0 +1,52 @@
+{
+  "name": "@630motions/server",
+  "version": "3.1.0",
+  "private": true,
+  "description": "630 Motions API server (Express + TypeScript + MySQL)",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "tsx src/scripts/migrate.ts",
+    "db:catalog": "tsx src/scripts/install-catalog.ts",
+    "db:seed": "tsx src/scripts/install-catalog.ts",
+    "db:setup-admin": "tsx src/scripts/setup-admin.ts",
+    "db:check": "tsx src/scripts/check-db.ts",
+    "db:backup": "tsx src/scripts/backup-db.ts",
+    "db:restore": "tsx src/scripts/restore-db.ts",
+    "verify": "tsx src/scripts/verify.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "knex": "^3.1.0",
+    "mysql2": "^3.14.4",
+    "pino": "^9.9.0",
+    "pino-http": "^10.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.8.1",
+    "@types/cookie-parser": "^1.4.9",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.3.0",
+    "@types/supertest": "^6.0.3",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,2013 @@
+{
+  "currency": "UGX",
+  "briefing": [
+    {
+      "id": "yesterday",
+      "label": "What did you complete yesterday?",
+      "placeholder": "List completed work, deliveries and decisions."
+    },
+    {
+      "id": "today",
+      "label": "What are you working on today, and by when?",
+      "placeholder": "Today’s priorities with expected completion times."
+    },
+    {
+      "id": "blockers",
+      "label": "Any blockers stopping you from finishing on time?",
+      "placeholder": "Flag anything that needs escalation."
+    },
+    {
+      "id": "client",
+      "label": "Any client waiting on a reply from you right now?",
+      "placeholder": "Name the client and what they are waiting for."
+    },
+    {
+      "id": "notes",
+      "label": "Additional comments / plans for tomorrow",
+      "placeholder": "Handover notes, follow-ups or risks for tomorrow."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "revenue",
+      "label": "Revenue",
+      "hint": "Money received today"
+    },
+    {
+      "id": "expenses",
+      "label": "Expenses",
+      "hint": "Money spent today"
+    },
+    {
+      "id": "leads",
+      "label": "New leads",
+      "hint": "Enquiries received"
+    },
+    {
+      "id": "conversions",
+      "label": "Conversions",
+      "hint": "Leads that became customers"
+    },
+    {
+      "id": "cac",
+      "label": "Acquisition cost",
+      "hint": "Average cost per customer"
+    },
+    {
+      "id": "retention",
+      "label": "Retention",
+      "hint": "Customers retained this month"
+    },
+    {
+      "id": "profit",
+      "label": "Profit",
+      "hint": "Revenue minus expenses"
+    }
+  ],
+  "services": [
+    {
+      "id": "branding",
+      "name": "Branding & Marketing",
+      "description": "Brand identity, creative production, campaigns, social media and client approvals.",
+      "accent": "#C9A227",
+      "sections": [
+        {
+          "id": "branding-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-opening-i1",
+              "text": "Which client deliverables (logos, posts, campaigns) are due today?"
+            },
+            {
+              "id": "branding-opening-i2",
+              "text": "Any pending client approvals or feedback awaited?"
+            },
+            {
+              "id": "branding-opening-i3",
+              "text": "Are today's social media posts scheduled/posted?"
+            },
+            {
+              "id": "branding-opening-i4",
+              "text": "Any campaign performance numbers to report (engagement, leads)?"
+            }
+          ]
+        },
+        {
+          "id": "branding-s1",
+          "number": 1,
+          "name": "Client Work Status",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s1-i1",
+              "text": "Active projects and current stage (briefing, design, review, approval, delivery)"
+            },
+            {
+              "id": "branding-s1-i2",
+              "text": "Deliverables completed today"
+            },
+            {
+              "id": "branding-s1-i3",
+              "text": "Deliverables due in the next 48 hours"
+            },
+            {
+              "id": "branding-s1-i4",
+              "text": "Items waiting on client feedback or approval"
+            },
+            {
+              "id": "branding-s1-i5",
+              "text": "Blockers or delays, with reasons"
+            }
+          ]
+        },
+        {
+          "id": "branding-s2",
+          "number": 2,
+          "name": "Creative & Production",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s2-i1",
+              "text": "Designs, copy, videos or assets produced"
+            },
+            {
+              "id": "branding-s2-i2",
+              "text": "Revisions requested and completed"
+            },
+            {
+              "id": "branding-s2-i3",
+              "text": "Brand guideline compliance checked"
+            },
+            {
+              "id": "branding-s2-i4",
+              "text": "Final files saved to the shared drive"
+            }
+          ]
+        },
+        {
+          "id": "branding-s3",
+          "number": 3,
+          "name": "Campaigns & Social Media",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s3-i1",
+              "text": "Posts published against the content calendar"
+            },
+            {
+              "id": "branding-s3-i2",
+              "text": "Ads running: budget spent vs. planned"
+            },
+            {
+              "id": "branding-s3-i3",
+              "text": "Key metrics: reach, engagement, clicks, leads, conversions"
+            },
+            {
+              "id": "branding-s3-i4",
+              "text": "Comments, messages and inquiries answered"
+            },
+            {
+              "id": "branding-s3-i5",
+              "text": "Underperforming or trending content noted"
+            }
+          ]
+        },
+        {
+          "id": "branding-s4",
+          "number": 4,
+          "name": "Client Communication",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s4-i1",
+              "text": "Calls, meetings and emails logged"
+            },
+            {
+              "id": "branding-s4-i2",
+              "text": "Client requests or complaints recorded"
+            },
+            {
+              "id": "branding-s4-i3",
+              "text": "Follow-ups scheduled"
+            }
+          ]
+        },
+        {
+          "id": "branding-s5",
+          "number": 5,
+          "name": "Sales & Business Development",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s5-i1",
+              "text": "New leads received"
+            },
+            {
+              "id": "branding-s5-i2",
+              "text": "Proposals or quotes sent"
+            },
+            {
+              "id": "branding-s5-i3",
+              "text": "Deals won, lost or pending"
+            },
+            {
+              "id": "branding-s5-i4",
+              "text": "Payments received; invoices issued or overdue"
+            }
+          ]
+        },
+        {
+          "id": "branding-s6",
+          "number": 6,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "branding-s6-i1",
+              "text": "Payments received recorded and receipts issued"
+            },
+            {
+              "id": "branding-s6-i2",
+              "text": "Outstanding payments identified and reminders sent"
+            },
+            {
+              "id": "branding-s6-i3",
+              "text": "Cash and mobile money/bank collections reconciled"
+            },
+            {
+              "id": "branding-s6-i4",
+              "text": "Petty cash and expenses recorded with supporting documents"
+            },
+            {
+              "id": "branding-s6-i5",
+              "text": "Invoices and purchase requests processed"
+            },
+            {
+              "id": "branding-s6-i6",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        },
+        {
+          "id": "branding-s7",
+          "number": 7,
+          "name": "Team & Operations",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s7-i1",
+              "text": "Attendance and availability"
+            },
+            {
+              "id": "branding-s7-i2",
+              "text": "Tasks assigned vs. completed per team member"
+            },
+            {
+              "id": "branding-s7-i3",
+              "text": "Workload issues or resource needs"
+            },
+            {
+              "id": "branding-s7-i4",
+              "text": "Tools, software or equipment problems"
+            }
+          ]
+        },
+        {
+          "id": "branding-s8",
+          "number": 8,
+          "name": "Risks & Next Steps",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "branding-s8-i1",
+              "text": "Risks identified (missed deadlines, budget overruns, unhappy clients)"
+            },
+            {
+              "id": "branding-s8-i2",
+              "text": "Priorities for tomorrow"
+            },
+            {
+              "id": "branding-s8-i3",
+              "text": "Decisions needed from management"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "name": "Photography & Videography",
+      "description": "Shoot scheduling, gear readiness, media backup, editing and delivery.",
+      "accent": "#B8860B",
+      "sections": [
+        {
+          "id": "photo-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-opening-i1",
+              "text": "What shoots are scheduled today? Location/equipment confirmed?"
+            },
+            {
+              "id": "photo-opening-i2",
+              "text": "Any shoots from this week still needing editing/delivery?"
+            },
+            {
+              "id": "photo-opening-i3",
+              "text": "Is gear (batteries, memory cards, lenses) charged and ready?"
+            },
+            {
+              "id": "photo-opening-i4",
+              "text": "Any client shoot briefs still unclear or unconfirmed?"
+            }
+          ]
+        },
+        {
+          "id": "photo-s1",
+          "number": 1,
+          "name": "Job Details",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s1-i1",
+              "text": "Date, client name, and project/booking ID"
+            },
+            {
+              "id": "photo-s1-i2",
+              "text": "Location; call time vs. actual arrival and finish time"
+            },
+            {
+              "id": "photo-s1-i3",
+              "text": "Team members on the job and their roles"
+            }
+          ]
+        },
+        {
+          "id": "photo-s2",
+          "number": 2,
+          "name": "Shoot Summary",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s2-i1",
+              "text": "Type of shoot (event, wedding, corporate, product, etc.)"
+            },
+            {
+              "id": "photo-s2-i2",
+              "text": "Shots or scenes completed vs. the shot list"
+            },
+            {
+              "id": "photo-s2-i3",
+              "text": "Missed or pending shots, with reasons"
+            },
+            {
+              "id": "photo-s2-i4",
+              "text": "Client requests or changes made on the day"
+            }
+          ]
+        },
+        {
+          "id": "photo-s3",
+          "number": 3,
+          "name": "Equipment",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s3-i1",
+              "text": "Gear used (cameras, lenses, lights, audio, drones)"
+            },
+            {
+              "id": "photo-s3-i2",
+              "text": "Any damage, faults, or missing items"
+            },
+            {
+              "id": "photo-s3-i3",
+              "text": "Batteries charged and cards formatted for the next job"
+            }
+          ]
+        },
+        {
+          "id": "photo-s4",
+          "number": 4,
+          "name": "Media and Data",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s4-i1",
+              "text": "Number of photos and video clips captured"
+            },
+            {
+              "id": "photo-s4-i2",
+              "text": "Footage backed up in two places"
+            },
+            {
+              "id": "photo-s4-i3",
+              "text": "Files named, sorted, and uploaded to company storage"
+            },
+            {
+              "id": "photo-s4-i4",
+              "text": "Cards kept safe until the backup is verified"
+            }
+          ]
+        },
+        {
+          "id": "photo-s5",
+          "number": 5,
+          "name": "Editing and Delivery",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s5-i1",
+              "text": "Editing status (not started, in progress, in review, done)"
+            },
+            {
+              "id": "photo-s5-i2",
+              "text": "Deliverables owed and the deadline for each"
+            },
+            {
+              "id": "photo-s5-i3",
+              "text": "Previews or drafts sent to the client"
+            },
+            {
+              "id": "photo-s5-i4",
+              "text": "Client feedback received"
+            }
+          ]
+        },
+        {
+          "id": "photo-s6",
+          "number": 6,
+          "name": "Client Communication",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s6-i1",
+              "text": "Client satisfaction notes or complaints"
+            },
+            {
+              "id": "photo-s6-i2",
+              "text": "Follow-ups scheduled with the client"
+            }
+          ]
+        },
+        {
+          "id": "photo-s7",
+          "number": 7,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "photo-s7-i1",
+              "text": "Payments received recorded and receipts issued (including deposits and balances)"
+            },
+            {
+              "id": "photo-s7-i2",
+              "text": "Outstanding payments identified and reminders sent (including extra hours or add-ons to bill)"
+            },
+            {
+              "id": "photo-s7-i3",
+              "text": "Cash and mobile money/bank collections reconciled"
+            },
+            {
+              "id": "photo-s7-i4",
+              "text": "Petty cash and expenses recorded with supporting documents (transport, meals, rentals)"
+            },
+            {
+              "id": "photo-s7-i5",
+              "text": "Invoices and purchase requests processed"
+            },
+            {
+              "id": "photo-s7-i6",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        },
+        {
+          "id": "photo-s8",
+          "number": 8,
+          "name": "Issues and Safety",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s8-i1",
+              "text": "Delays, weather, or access problems"
+            },
+            {
+              "id": "photo-s8-i2",
+              "text": "Incidents or safety concerns"
+            },
+            {
+              "id": "photo-s8-i3",
+              "text": "Permits or location permissions confirmed"
+            }
+          ]
+        },
+        {
+          "id": "photo-s9",
+          "number": 9,
+          "name": "Next-Day Plan",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "photo-s9-i1",
+              "text": "Tomorrow's bookings and call times"
+            },
+            {
+              "id": "photo-s9-i2",
+              "text": "Gear prepared and assigned"
+            },
+            {
+              "id": "photo-s9-i3",
+              "text": "Follow-ups needed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "film",
+      "name": "Film Production",
+      "description": "Production schedules, crew, locations, equipment, safety and budgets.",
+      "accent": "#9A7B1F",
+      "sections": [
+        {
+          "id": "film-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-opening-i1",
+              "text": "What stage is each active project at (script/shoot/edit/post)?"
+            },
+            {
+              "id": "film-opening-i2",
+              "text": "Any equipment, crew, or location bookings needed?"
+            },
+            {
+              "id": "film-opening-i3",
+              "text": "Are deadlines for current edits on track?"
+            }
+          ]
+        },
+        {
+          "id": "film-s1",
+          "number": 1,
+          "name": "Production overview",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s1-i1",
+              "text": "Date, shoot day number and location(s)"
+            },
+            {
+              "id": "film-s1-i2",
+              "text": "Client / production name and call sheet reference"
+            },
+            {
+              "id": "film-s1-i3",
+              "text": "Crew call, first shot, lunch, wrap and overtime times"
+            },
+            {
+              "id": "film-s1-i4",
+              "text": "Weather conditions and any schedule impact"
+            }
+          ]
+        },
+        {
+          "id": "film-s2",
+          "number": 2,
+          "name": "Schedule and progress",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s2-i1",
+              "text": "Scenes and setups completed vs. planned"
+            },
+            {
+              "id": "film-s2-i2",
+              "text": "Delays recorded with cause and duration"
+            },
+            {
+              "id": "film-s2-i3",
+              "text": "Next day's schedule and call times confirmed"
+            }
+          ]
+        },
+        {
+          "id": "film-s3",
+          "number": 3,
+          "name": "Crew and cast",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s3-i1",
+              "text": "Headcount vs. call sheet"
+            },
+            {
+              "id": "film-s3-i2",
+              "text": "No-shows and late arrivals noted"
+            },
+            {
+              "id": "film-s3-i3",
+              "text": "Extras and local hires logged"
+            },
+            {
+              "id": "film-s3-i4",
+              "text": "Overtime and meal penalties recorded"
+            },
+            {
+              "id": "film-s3-i5",
+              "text": "Timesheets collected and signed"
+            }
+          ]
+        },
+        {
+          "id": "film-s4",
+          "number": 4,
+          "name": "Equipment and vehicles",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s4-i1",
+              "text": "Equipment checked out and returned (against inventory)"
+            },
+            {
+              "id": "film-s4-i2",
+              "text": "Damage, loss or breakdowns reported"
+            },
+            {
+              "id": "film-s4-i3",
+              "text": "Vehicle logs: mileage, fuel, drivers"
+            },
+            {
+              "id": "film-s4-i4",
+              "text": "Generators and power usage recorded"
+            }
+          ]
+        },
+        {
+          "id": "film-s5",
+          "number": 5,
+          "name": "Locations and permits",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s5-i1",
+              "text": "Permits on site and valid"
+            },
+            {
+              "id": "film-s5-i2",
+              "text": "Location owner / authority sign-offs obtained"
+            },
+            {
+              "id": "film-s5-i3",
+              "text": "Site condition at wrap photographed"
+            },
+            {
+              "id": "film-s5-i4",
+              "text": "Neighbour or community complaints noted"
+            }
+          ]
+        },
+        {
+          "id": "film-s6",
+          "number": 6,
+          "name": "Health and safety",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s6-i1",
+              "text": "Safety briefing held and attendance recorded"
+            },
+            {
+              "id": "film-s6-i2",
+              "text": "Incidents, near misses and injuries reported"
+            },
+            {
+              "id": "film-s6-i3",
+              "text": "First aid / medic log completed"
+            },
+            {
+              "id": "film-s6-i4",
+              "text": "Risk assessments updated"
+            },
+            {
+              "id": "film-s6-i5",
+              "text": "Security, stunt and special effects notes"
+            }
+          ]
+        },
+        {
+          "id": "film-s7",
+          "number": 7,
+          "name": "Catering and welfare",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s7-i1",
+              "text": "Meal counts and times recorded"
+            },
+            {
+              "id": "film-s7-i2",
+              "text": "Dietary requirements met"
+            },
+            {
+              "id": "film-s7-i3",
+              "text": "Water, shade and toilets provided"
+            }
+          ]
+        },
+        {
+          "id": "film-s8",
+          "number": 8,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "film-s8-i1",
+              "text": "Payments received recorded and receipts issued"
+            },
+            {
+              "id": "film-s8-i2",
+              "text": "Outstanding payments identified and reminders sent"
+            },
+            {
+              "id": "film-s8-i3",
+              "text": "Cash and mobile money/bank collections reconciled"
+            },
+            {
+              "id": "film-s8-i4",
+              "text": "Petty cash spent and expenses recorded with supporting documents"
+            },
+            {
+              "id": "film-s8-i5",
+              "text": "Purchase orders and supplier invoices processed"
+            },
+            {
+              "id": "film-s8-i6",
+              "text": "Extra costs flagged and approvals requested"
+            },
+            {
+              "id": "film-s8-i7",
+              "text": "Daily cost vs. budget updated"
+            },
+            {
+              "id": "film-s8-i8",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        },
+        {
+          "id": "film-s9",
+          "number": 9,
+          "name": "Issues and follow-up",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "film-s9-i1",
+              "text": "Open issues listed with owner and deadline"
+            },
+            {
+              "id": "film-s9-i2",
+              "text": "Client requests or changes logged"
+            },
+            {
+              "id": "film-s9-i3",
+              "text": "Report reviewed and distributed to producer / client"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "website",
+      "name": "Website Services",
+      "description": "Builds, maintenance, site health, support tickets and deployments.",
+      "accent": "#D4AF37",
+      "sections": [
+        {
+          "id": "website-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-opening-i1",
+              "text": "Which website builds, redesigns, or updates are due today?"
+            },
+            {
+              "id": "website-opening-i2",
+              "text": "Any sites down, slow, or with hosting/domain/SSL issues?"
+            },
+            {
+              "id": "website-opening-i3",
+              "text": "Any client content, images, or approvals awaited?"
+            },
+            {
+              "id": "website-opening-i4",
+              "text": "Any website support or maintenance requests pending?"
+            }
+          ]
+        },
+        {
+          "id": "website-s1",
+          "number": 1,
+          "name": "Project Progress",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s1-i1",
+              "text": "Tasks completed today (per project)"
+            },
+            {
+              "id": "website-s1-i2",
+              "text": "Tasks in progress, with % complete"
+            },
+            {
+              "id": "website-s1-i3",
+              "text": "Milestones achieved or at risk"
+            },
+            {
+              "id": "website-s1-i4",
+              "text": "Priorities for tomorrow"
+            }
+          ]
+        },
+        {
+          "id": "website-s2",
+          "number": 2,
+          "name": "Development & Quality",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s2-i1",
+              "text": "Code committed and merged (branch / PR links)"
+            },
+            {
+              "id": "website-s2-i2",
+              "text": "Bugs fixed and new bugs logged"
+            },
+            {
+              "id": "website-s2-i3",
+              "text": "Testing done (cross-browser, mobile, performance)"
+            },
+            {
+              "id": "website-s2-i4",
+              "text": "Deployments to staging or production"
+            }
+          ]
+        },
+        {
+          "id": "website-s3",
+          "number": 3,
+          "name": "Client Communication",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s3-i1",
+              "text": "Emails, calls, and meetings held"
+            },
+            {
+              "id": "website-s3-i2",
+              "text": "Client feedback or change requests received"
+            },
+            {
+              "id": "website-s3-i3",
+              "text": "Approvals pending from client"
+            },
+            {
+              "id": "website-s3-i4",
+              "text": "Content, logins, or assets still needed"
+            }
+          ]
+        },
+        {
+          "id": "website-s4",
+          "number": 4,
+          "name": "Blockers & Risks",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s4-i1",
+              "text": "Issues blocking progress (owner and ETA)"
+            },
+            {
+              "id": "website-s4-i2",
+              "text": "Scope creep or timeline slippage"
+            },
+            {
+              "id": "website-s4-i3",
+              "text": "Dependencies on team members or vendors"
+            }
+          ]
+        },
+        {
+          "id": "website-s5",
+          "number": 5,
+          "name": "Website Health (Live & Maintenance Sites)",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s5-i1",
+              "text": "Uptime and downtime incidents"
+            },
+            {
+              "id": "website-s5-i2",
+              "text": "Backups completed"
+            },
+            {
+              "id": "website-s5-i3",
+              "text": "SSL, domain, and hosting renewals due soon"
+            },
+            {
+              "id": "website-s5-i4",
+              "text": "Security alerts and plugin / CMS updates"
+            },
+            {
+              "id": "website-s5-i5",
+              "text": "Page speed or error spikes"
+            }
+          ]
+        },
+        {
+          "id": "website-s6",
+          "number": 6,
+          "name": "Support Tickets",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s6-i1",
+              "text": "Tickets opened, resolved, and pending"
+            },
+            {
+              "id": "website-s6-i2",
+              "text": "Any ticket past its response deadline"
+            }
+          ]
+        },
+        {
+          "id": "website-s7",
+          "number": 7,
+          "name": "Time & Resources",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s7-i1",
+              "text": "Hours logged per project"
+            },
+            {
+              "id": "website-s7-i2",
+              "text": "Team availability and leave tomorrow"
+            },
+            {
+              "id": "website-s7-i3",
+              "text": "Budget or billable-hours concerns"
+            }
+          ]
+        },
+        {
+          "id": "website-s8",
+          "number": 8,
+          "name": "Sales & Business Development",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "website-s8-i1",
+              "text": "New leads or inquiries"
+            },
+            {
+              "id": "website-s8-i2",
+              "text": "Proposals or quotes sent"
+            }
+          ]
+        },
+        {
+          "id": "website-s9",
+          "number": 9,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "website-s9-i1",
+              "text": "Payments received recorded and receipts issued"
+            },
+            {
+              "id": "website-s9-i2",
+              "text": "Outstanding payments identified and reminders sent"
+            },
+            {
+              "id": "website-s9-i3",
+              "text": "Cash and mobile money/bank collections reconciled"
+            },
+            {
+              "id": "website-s9-i4",
+              "text": "Petty cash and expenses recorded with supporting documents"
+            },
+            {
+              "id": "website-s9-i5",
+              "text": "Invoices and purchase requests processed"
+            },
+            {
+              "id": "website-s9-i6",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "Software Development",
+      "description": "Sprints, code delivery, QA, incidents, security and infrastructure.",
+      "accent": "#E0B84A",
+      "sections": [
+        {
+          "id": "software-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-opening-i1",
+              "text": "What is the status of each active project (planning/build/testing/deployed)?"
+            },
+            {
+              "id": "software-opening-i2",
+              "text": "Any bugs, failed builds, or blockers affecting delivery?"
+            },
+            {
+              "id": "software-opening-i3",
+              "text": "Are today's sprint tasks or release deadlines on track?"
+            },
+            {
+              "id": "software-opening-i4",
+              "text": "Any client change requests or support tickets pending?"
+            }
+          ]
+        },
+        {
+          "id": "software-s1",
+          "number": 1,
+          "name": "Team & Attendance",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s1-i1",
+              "text": "Attendance and availability (present, remote, leave)"
+            },
+            {
+              "id": "software-s1-i2",
+              "text": "Standup completed and blockers noted"
+            },
+            {
+              "id": "software-s1-i3",
+              "text": "Resource changes (new joiners, handovers)"
+            }
+          ]
+        },
+        {
+          "id": "software-s2",
+          "number": 2,
+          "name": "Project Progress (per project)",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s2-i1",
+              "text": "Tasks completed today (ticket IDs)"
+            },
+            {
+              "id": "software-s2-i2",
+              "text": "Tasks in progress, with % complete"
+            },
+            {
+              "id": "software-s2-i3",
+              "text": "Tasks planned for tomorrow"
+            },
+            {
+              "id": "software-s2-i4",
+              "text": "Sprint burndown or milestone status (on track / at risk / delayed)"
+            },
+            {
+              "id": "software-s2-i5",
+              "text": "Hours logged against each project"
+            }
+          ]
+        },
+        {
+          "id": "software-s3",
+          "number": 3,
+          "name": "Code & Delivery",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s3-i1",
+              "text": "Commits and pull requests merged or pending review"
+            },
+            {
+              "id": "software-s3-i2",
+              "text": "Code reviews completed"
+            },
+            {
+              "id": "software-s3-i3",
+              "text": "Builds and CI/CD pipeline status"
+            },
+            {
+              "id": "software-s3-i4",
+              "text": "Deployments made (dev, staging, production)"
+            },
+            {
+              "id": "software-s3-i5",
+              "text": "Release notes updated"
+            }
+          ]
+        },
+        {
+          "id": "software-s4",
+          "number": 4,
+          "name": "Quality Assurance",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s4-i1",
+              "text": "Test cases executed (pass/fail counts)"
+            },
+            {
+              "id": "software-s4-i2",
+              "text": "New bugs logged, by severity"
+            },
+            {
+              "id": "software-s4-i3",
+              "text": "Bugs fixed and verified"
+            },
+            {
+              "id": "software-s4-i4",
+              "text": "Open critical or high-priority defects"
+            }
+          ]
+        },
+        {
+          "id": "software-s5",
+          "number": 5,
+          "name": "Support & Incidents",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s5-i1",
+              "text": "Client tickets received, resolved, and still open"
+            },
+            {
+              "id": "software-s5-i2",
+              "text": "SLA compliance (response and resolution times)"
+            },
+            {
+              "id": "software-s5-i3",
+              "text": "Production incidents or downtime"
+            },
+            {
+              "id": "software-s5-i4",
+              "text": "Root cause and follow-up actions for incidents"
+            }
+          ]
+        },
+        {
+          "id": "software-s6",
+          "number": 6,
+          "name": "Risks, Blockers & Dependencies",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s6-i1",
+              "text": "Blockers and who owns them"
+            },
+            {
+              "id": "software-s6-i2",
+              "text": "Waiting on client input, approvals, or access"
+            },
+            {
+              "id": "software-s6-i3",
+              "text": "New risks raised and mitigation steps"
+            },
+            {
+              "id": "software-s6-i4",
+              "text": "Scope change requests received"
+            }
+          ]
+        },
+        {
+          "id": "software-s7",
+          "number": 7,
+          "name": "Client Communication",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s7-i1",
+              "text": "Client emails, calls, or meetings held"
+            },
+            {
+              "id": "software-s7-i2",
+              "text": "Decisions or approvals obtained"
+            },
+            {
+              "id": "software-s7-i3",
+              "text": "Action items assigned, with owners and due dates"
+            },
+            {
+              "id": "software-s7-i4",
+              "text": "Anything needing escalation"
+            }
+          ]
+        },
+        {
+          "id": "software-s8",
+          "number": 8,
+          "name": "Security & Infrastructure",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s8-i1",
+              "text": "Backups completed"
+            },
+            {
+              "id": "software-s8-i2",
+              "text": "Server and application uptime checked"
+            },
+            {
+              "id": "software-s8-i3",
+              "text": "Security alerts or access issues"
+            },
+            {
+              "id": "software-s8-i4",
+              "text": "Credentials and access changes logged"
+            }
+          ]
+        },
+        {
+          "id": "software-s9",
+          "number": 9,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "software-s9-i1",
+              "text": "Payments received recorded and receipts issued"
+            },
+            {
+              "id": "software-s9-i2",
+              "text": "Outstanding payments identified and reminders sent"
+            },
+            {
+              "id": "software-s9-i3",
+              "text": "Cash and mobile money/bank collections reconciled"
+            },
+            {
+              "id": "software-s9-i4",
+              "text": "Petty cash and expenses recorded with supporting documents"
+            },
+            {
+              "id": "software-s9-i5",
+              "text": "Invoices and purchase requests processed"
+            },
+            {
+              "id": "software-s9-i6",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        },
+        {
+          "id": "software-s10",
+          "number": 10,
+          "name": "Admin & Wrap-up",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "software-s10-i1",
+              "text": "Timesheets submitted"
+            },
+            {
+              "id": "software-s10-i2",
+              "text": "Documentation updated (specs, wikis, handover notes)"
+            },
+            {
+              "id": "software-s10-i3",
+              "text": "Report reviewed and sent to the project manager or client by end of day"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "digital",
+      "name": "Digital Skills Training",
+      "description": "Sessions, learner support, LMS, enrolment, assessments and certificates.",
+      "accent": "#C79A2E",
+      "sections": [
+        {
+          "id": "digital-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-opening-i1",
+              "text": "What sessions/classes are scheduled today?"
+            },
+            {
+              "id": "digital-opening-i2",
+              "text": "Any equipment, software, or connectivity issues affecting training?"
+            },
+            {
+              "id": "digital-opening-i3",
+              "text": "How many students/trainees enrolled vs. attending?"
+            },
+            {
+              "id": "digital-opening-i4",
+              "text": "Any trainee support requests or assessments/certificates pending?"
+            }
+          ]
+        },
+        {
+          "id": "digital-s1",
+          "number": 1,
+          "name": "Opening & Readiness (Start of Day)",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s1-i1",
+              "text": "Premises opened, lights, air conditioning and power confirmed working"
+            },
+            {
+              "id": "digital-s1-i2",
+              "text": "Backup power (generator/UPS/inverter) checked and fuelled/charged"
+            },
+            {
+              "id": "digital-s1-i3",
+              "text": "Internet connection tested and speed acceptable for classes"
+            },
+            {
+              "id": "digital-s1-i4",
+              "text": "Training rooms/labs clean, arranged and ready"
+            },
+            {
+              "id": "digital-s1-i5",
+              "text": "All trainer and learner computers powered on and tested"
+            },
+            {
+              "id": "digital-s1-i6",
+              "text": "Projector, whiteboard, markers and other teaching aids available"
+            },
+            {
+              "id": "digital-s1-i7",
+              "text": "Today’s timetable and trainer assignments confirmed"
+            },
+            {
+              "id": "digital-s1-i8",
+              "text": "Staff attendance recorded and any absences covered"
+            }
+          ]
+        },
+        {
+          "id": "digital-s2",
+          "number": 2,
+          "name": "Training Delivery",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s2-i1",
+              "text": "All scheduled sessions started on time"
+            },
+            {
+              "id": "digital-s2-i2",
+              "text": "Trainers delivered lessons according to the approved curriculum/lesson plan"
+            },
+            {
+              "id": "digital-s2-i3",
+              "text": "Learner attendance taken for every session and entered in the register"
+            },
+            {
+              "id": "digital-s2-i4",
+              "text": "Absent learners identified and follow-up calls/messages made"
+            },
+            {
+              "id": "digital-s2-i5",
+              "text": "Practical/hands-on exercises completed in each session"
+            },
+            {
+              "id": "digital-s2-i6",
+              "text": "Class activities, assignments or projects set and recorded"
+            },
+            {
+              "id": "digital-s2-i7",
+              "text": "Cancelled or rescheduled sessions documented with reasons"
+            },
+            {
+              "id": "digital-s2-i8",
+              "text": "Online/virtual sessions started, recorded and shared (where applicable)"
+            }
+          ]
+        },
+        {
+          "id": "digital-s3",
+          "number": 3,
+          "name": "Learner Support & Assessment",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s3-i1",
+              "text": "Learner questions, complaints and support requests logged and addressed"
+            },
+            {
+              "id": "digital-s3-i2",
+              "text": "Learners needing extra help or at risk of dropping out flagged"
+            },
+            {
+              "id": "digital-s3-i3",
+              "text": "Assessments, quizzes or tests administered and marked (if scheduled)"
+            },
+            {
+              "id": "digital-s3-i4",
+              "text": "Learner progress records updated"
+            },
+            {
+              "id": "digital-s3-i5",
+              "text": "Certificates or results processed or issued (if due)"
+            }
+          ]
+        },
+        {
+          "id": "digital-s4",
+          "number": 4,
+          "name": "Equipment, ICT & Software",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s4-i1",
+              "text": "Faulty computers, peripherals or networking equipment identified and reported"
+            },
+            {
+              "id": "digital-s4-i2",
+              "text": "Software, licences and learning tools working (e.g. Office, coding tools, design software)"
+            },
+            {
+              "id": "digital-s4-i3",
+              "text": "Antivirus and system updates up to date; no malware reported"
+            },
+            {
+              "id": "digital-s4-i4",
+              "text": "Learner devices and accounts reset/cleaned after use where required"
+            },
+            {
+              "id": "digital-s4-i5",
+              "text": "Equipment register updated for any loss, damage or movement"
+            },
+            {
+              "id": "digital-s4-i6",
+              "text": "Maintenance requests logged and assigned"
+            }
+          ]
+        },
+        {
+          "id": "digital-s5",
+          "number": 5,
+          "name": "Online Platform & Digital Systems",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s5-i1",
+              "text": "Learning Management System (LMS) / website accessible"
+            },
+            {
+              "id": "digital-s5-i2",
+              "text": "Course content, videos and resources uploaded and working"
+            },
+            {
+              "id": "digital-s5-i3",
+              "text": "Learner accounts created, reset or deactivated as needed"
+            },
+            {
+              "id": "digital-s5-i4",
+              "text": "Data backup completed (learner records, course materials)"
+            },
+            {
+              "id": "digital-s5-i5",
+              "text": "Video conferencing and communication tools (e.g. Zoom, Teams, WhatsApp groups) tested"
+            }
+          ]
+        },
+        {
+          "id": "digital-s6",
+          "number": 6,
+          "name": "Enrolment, Sales & Enquiries",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s6-i1",
+              "text": "New enquiries (calls, walk-ins, website, social media) logged"
+            },
+            {
+              "id": "digital-s6-i2",
+              "text": "Follow-ups made with prospective learners"
+            },
+            {
+              "id": "digital-s6-i3",
+              "text": "New enrolments processed and learner files created"
+            },
+            {
+              "id": "digital-s6-i4",
+              "text": "Social media and marketing posts published as scheduled"
+            },
+            {
+              "id": "digital-s6-i5",
+              "text": "Corporate/partner client communications handled"
+            }
+          ]
+        },
+        {
+          "id": "digital-s7",
+          "number": 7,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "digital-s7-i1",
+              "text": "Fees and payments received recorded and receipts issued"
+            },
+            {
+              "id": "digital-s7-i2",
+              "text": "Outstanding fees identified and reminders sent"
+            },
+            {
+              "id": "digital-s7-i3",
+              "text": "Cash and mobile money/bank collections reconciled"
+            },
+            {
+              "id": "digital-s7-i4",
+              "text": "Petty cash and expenses recorded with supporting documents"
+            },
+            {
+              "id": "digital-s7-i5",
+              "text": "Invoices and purchase requests processed"
+            },
+            {
+              "id": "digital-s7-i6",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        },
+        {
+          "id": "digital-s8",
+          "number": 8,
+          "name": "Health, Safety & Security",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s8-i1",
+              "text": "Premises free from hazards; exits clear"
+            },
+            {
+              "id": "digital-s8-i2",
+              "text": "Electrical points, cables and extension leads safe"
+            },
+            {
+              "id": "digital-s8-i3",
+              "text": "First aid kit available and stocked"
+            },
+            {
+              "id": "digital-s8-i4",
+              "text": "Visitor and learner sign-in/out records maintained"
+            },
+            {
+              "id": "digital-s8-i5",
+              "text": "Any incident, accident or security issue reported"
+            }
+          ]
+        },
+        {
+          "id": "digital-s9",
+          "number": 9,
+          "name": "Quality & Feedback",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s9-i1",
+              "text": "Learner feedback collected (forms, verbal or online)"
+            },
+            {
+              "id": "digital-s9-i2",
+              "text": "Trainer observations or spot checks carried out (if scheduled)"
+            },
+            {
+              "id": "digital-s9-i3",
+              "text": "Complaints and compliments recorded with action taken"
+            },
+            {
+              "id": "digital-s9-i4",
+              "text": "Lessons learned or improvement ideas noted"
+            }
+          ]
+        },
+        {
+          "id": "digital-s10",
+          "number": 10,
+          "name": "Closing (End of Day)",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "digital-s10-i1",
+              "text": "All learners have left; rooms checked and tidied"
+            },
+            {
+              "id": "digital-s10-i2",
+              "text": "Computers and equipment shut down; projectors switched off"
+            },
+            {
+              "id": "digital-s10-i3",
+              "text": "Valuables, cash and sensitive documents locked away"
+            },
+            {
+              "id": "digital-s10-i4",
+              "text": "Windows, doors and gates locked; lights and power off"
+            },
+            {
+              "id": "digital-s10-i5",
+              "text": "Tomorrow’s timetable and preparation tasks confirmed"
+            },
+            {
+              "id": "digital-s10-i6",
+              "text": "This daily report completed and submitted to management"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment",
+      "name": "Equipment Hire",
+      "description": "Rentals, returns, workshop repairs, inventory and field support.",
+      "accent": "#A67C00",
+      "sections": [
+        {
+          "id": "equipment-opening",
+          "number": 0,
+          "name": "Start-of-Day Check",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-opening-i1",
+              "text": "Any equipment hire bookings (incoming or outgoing) to arrange or confirm today?"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s1",
+          "number": 1,
+          "name": "Opening & Workshop Readiness",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s1-i1",
+              "text": "Premises opened; alarm disarmed; lights, power and internet confirmed working"
+            },
+            {
+              "id": "equipment-s1-i2",
+              "text": "Staff attendance recorded; absences and cover arranged"
+            },
+            {
+              "id": "equipment-s1-i3",
+              "text": "Today's bookings, dispatches, returns and repair jobs reviewed"
+            },
+            {
+              "id": "equipment-s1-i4",
+              "text": "Workshop benches, anti-static mats and test equipment ready"
+            },
+            {
+              "id": "equipment-s1-i5",
+              "text": "Clean-room / sensor-cleaning area checked for dust and humidity"
+            },
+            {
+              "id": "equipment-s1-i6",
+              "text": "Dry cabinets and storage humidity levels checked and recorded"
+            },
+            {
+              "id": "equipment-s1-i7",
+              "text": "Charging station and battery storage area checked"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s2",
+          "number": 2,
+          "name": "Equipment Check-Out (Rentals & Dispatch)",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s2-i1",
+              "text": "Equipment pulled and matched against booking / pick list"
+            },
+            {
+              "id": "equipment-s2-i2",
+              "text": "Serial numbers recorded for every item released"
+            },
+            {
+              "id": "equipment-s2-i3",
+              "text": "Function test done: power on, shutter / record, lens focus and zoom, monitor, audio"
+            },
+            {
+              "id": "equipment-s2-i4",
+              "text": "Batteries, chargers, cards, cables, caps and cases confirmed in kit"
+            },
+            {
+              "id": "equipment-s2-i5",
+              "text": "Condition photos or video taken before release"
+            },
+            {
+              "id": "equipment-s2-i6",
+              "text": "Client ID, deposit and signed rental agreement collected"
+            },
+            {
+              "id": "equipment-s2-i7",
+              "text": "Insurance cover or damage waiver confirmed"
+            },
+            {
+              "id": "equipment-s2-i8",
+              "text": "Return date and time communicated to client"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s3",
+          "number": 3,
+          "name": "Equipment Check-In (Returns)",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s3-i1",
+              "text": "Items checked against rental contract and serial numbers"
+            },
+            {
+              "id": "equipment-s3-i2",
+              "text": "Inspected for damage: lenses, sensors, screens, mounts, ports, housings"
+            },
+            {
+              "id": "equipment-s3-i3",
+              "text": "Missing or damaged accessories noted and client informed"
+            },
+            {
+              "id": "equipment-s3-i4",
+              "text": "Memory cards checked and client footage handled per policy before wiping"
+            },
+            {
+              "id": "equipment-s3-i5",
+              "text": "Items cleaned, tested and batteries recharged"
+            },
+            {
+              "id": "equipment-s3-i6",
+              "text": "Returns restocked as available or tagged for repair / quarantine"
+            },
+            {
+              "id": "equipment-s3-i7",
+              "text": "Late returns flagged and client contacted"
+            },
+            {
+              "id": "equipment-s3-i8",
+              "text": "Deposit released or damage charges raised"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s4",
+          "number": 4,
+          "name": "Service & Repair Workshop",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s4-i1",
+              "text": "New repair jobs logged with job number, client, serial number and fault description"
+            },
+            {
+              "id": "equipment-s4-i2",
+              "text": "Intake photos taken and accessories recorded"
+            },
+            {
+              "id": "equipment-s4-i3",
+              "text": "Diagnostics completed; quotes issued and awaiting approval listed"
+            },
+            {
+              "id": "equipment-s4-i4",
+              "text": "Approved repairs progressed; technician hours recorded"
+            },
+            {
+              "id": "equipment-s4-i5",
+              "text": "Parts used recorded against job numbers"
+            },
+            {
+              "id": "equipment-s4-i6",
+              "text": "Calibration, firmware updates and sensor cleaning logged"
+            },
+            {
+              "id": "equipment-s4-i7",
+              "text": "Quality-control test completed before handing back"
+            },
+            {
+              "id": "equipment-s4-i8",
+              "text": "Warranty and manufacturer-service jobs updated"
+            },
+            {
+              "id": "equipment-s4-i9",
+              "text": "Completed jobs invoiced and clients notified for collection"
+            },
+            {
+              "id": "equipment-s4-i10",
+              "text": "Jobs older than agreed turnaround time escalated"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s5",
+          "number": 5,
+          "name": "Inventory & Stock",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s5-i1",
+              "text": "Opening and closing counts of high-value items checked"
+            },
+            {
+              "id": "equipment-s5-i2",
+              "text": "Stock movements (in, out, transfers) recorded in the system"
+            },
+            {
+              "id": "equipment-s5-i3",
+              "text": "Consumables checked: gaffer tape, batteries, cleaning kits, memory cards"
+            },
+            {
+              "id": "equipment-s5-i4",
+              "text": "Spare parts levels reviewed; re-orders raised where needed"
+            },
+            {
+              "id": "equipment-s5-i5",
+              "text": "Items out of service tagged and logged"
+            },
+            {
+              "id": "equipment-s5-i6",
+              "text": "Deliveries received, checked and booked in"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s6",
+          "number": 6,
+          "name": "On-Location / Field Support",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s6-i1",
+              "text": "Field technicians and crews confirmed and briefed"
+            },
+            {
+              "id": "equipment-s6-i2",
+              "text": "Vehicles, cases and kits loaded and checked against job lists"
+            },
+            {
+              "id": "equipment-s6-i3",
+              "text": "Check-in with team on site completed"
+            },
+            {
+              "id": "equipment-s6-i4",
+              "text": "Client sign-off for on-site setup or service obtained"
+            },
+            {
+              "id": "equipment-s6-i5",
+              "text": "All equipment accounted for on return from location"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s7",
+          "number": 7,
+          "name": "Clients, Sales & Bookings",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s7-i1",
+              "text": "Enquiries, calls and emails answered or assigned"
+            },
+            {
+              "id": "equipment-s7-i2",
+              "text": "New quotes and bookings recorded; calendar updated"
+            },
+            {
+              "id": "equipment-s7-i3",
+              "text": "Follow-ups on pending quotes and unpaid invoices made"
+            },
+            {
+              "id": "equipment-s7-i4",
+              "text": "Complaints and feedback logged with action owner"
+            },
+            {
+              "id": "equipment-s7-i5",
+              "text": "Tomorrow's bookings and availability confirmed"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s8",
+          "number": 8,
+          "name": "Safety, Security & Facility",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s8-i1",
+              "text": "Fire exits clear; extinguishers and first-aid kit in place"
+            },
+            {
+              "id": "equipment-s8-i2",
+              "text": "Cables, power strips and chargers safe and unobstructed"
+            },
+            {
+              "id": "equipment-s8-i3",
+              "text": "Safe, cages and high-value storage locked and key log updated"
+            },
+            {
+              "id": "equipment-s8-i4",
+              "text": "CCTV and alarm system working"
+            },
+            {
+              "id": "equipment-s8-i5",
+              "text": "Incidents, near misses or thefts reported"
+            },
+            {
+              "id": "equipment-s8-i6",
+              "text": "Premises tidy; waste and e-waste handled correctly"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s9",
+          "number": 9,
+          "name": "Finance & Administration",
+          "isFinance": true,
+          "items": [
+            {
+              "id": "equipment-s9-i1",
+              "text": "Payments received recorded and receipts issued"
+            },
+            {
+              "id": "equipment-s9-i2",
+              "text": "Outstanding payments and overdue accounts identified, reminders sent"
+            },
+            {
+              "id": "equipment-s9-i3",
+              "text": "Cash, mobile money, bank collections, deposits and refunds reconciled"
+            },
+            {
+              "id": "equipment-s9-i4",
+              "text": "Petty cash counted and expenses recorded with supporting documents"
+            },
+            {
+              "id": "equipment-s9-i5",
+              "text": "Invoices and purchase requests processed"
+            },
+            {
+              "id": "equipment-s9-i6",
+              "text": "Daily documents and records filed (physical and digital)"
+            }
+          ]
+        },
+        {
+          "id": "equipment-s10",
+          "number": 10,
+          "name": "Closing",
+          "isFinance": false,
+          "items": [
+            {
+              "id": "equipment-s10-i1",
+              "text": "All equipment returned to storage and counted"
+            },
+            {
+              "id": "equipment-s10-i2",
+              "text": "Batteries on charge; workshop tools put away and benches cleared"
+            },
+            {
+              "id": "equipment-s10-i3",
+              "text": "Computers, lights and air conditioning switched off"
+            },
+            {
+              "id": "equipment-s10-i4",
+              "text": "Doors, windows and safe locked; alarm armed"
+            },
+            {
+              "id": "equipment-s10-i5",
+              "text": "Handover notes written for the next shift"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
