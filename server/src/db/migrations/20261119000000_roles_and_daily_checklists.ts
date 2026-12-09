@@ -2,6 +2,12 @@ import type { Knex } from 'knex';
 
 const ROLES = ['admin', 'manager', 'head', 'ceo', 'staff'];
 
+async function setRoleConstraint(knex: Knex, roles: string[]): Promise<void> {
+  const allowed = roles.map((role) => `'${role.replace(/'/g, "''")}'`).join(', ');
+  await knex.raw('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
+  await knex.raw(`ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN (${allowed}))`);
+}
+
 const addServiceIndex = (knex: Knex) =>
   knex.schema.alterTable('submissions', (t) => {
     t.index(['service_id'], 'idx_submissions_service_tmp');
@@ -13,9 +19,7 @@ const dropServiceIndex = (knex: Knex) =>
   });
 
 export async function up(knex: Knex): Promise<void> {
-  await knex.schema.alterTable('users', (t) => {
-    t.enum('role', ROLES).notNullable().defaultTo('staff').alter();
-  });
+  await setRoleConstraint(knex, ROLES);
 
   // The composite unique index backs the service_id foreign key, so a standalone index must exist
   // before it can be dropped while the column is renamed.
@@ -37,9 +41,7 @@ export async function up(knex: Knex): Promise<void> {
 export async function down(knex: Knex): Promise<void> {
   await knex('users').where({ role: 'head' }).update({ role: 'staff' });
   await knex('users').where({ role: 'ceo' }).update({ role: 'admin' });
-  await knex.schema.alterTable('users', (t) => {
-    t.enum('role', ['admin', 'manager', 'staff']).notNullable().defaultTo('staff').alter();
-  });
+  await setRoleConstraint(knex, ['admin', 'manager', 'staff']);
 
   await addServiceIndex(knex);
   await knex.schema.alterTable('submissions', (t) => {

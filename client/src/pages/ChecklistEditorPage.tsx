@@ -13,7 +13,7 @@ import {
   Send,
   Trash2,
 } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDate, formatDateTime, formatWeekRange, percent, startOfWeekISO, todayISO } from '../lib/format';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/ToastProvider';

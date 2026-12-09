@@ -11,7 +11,9 @@ export async function up(knex: Knex): Promise<void> {
   await knex('submissions').update({
     entry_key: knex.raw("CONCAT('weekly:', service_id, ':', week_start)"),
   });
-  await knex.raw('ALTER TABLE submissions MODIFY entry_key VARCHAR(120) NOT NULL');
+  await knex.schema.alterTable('submissions', (t) => {
+    t.string('entry_key', 120).notNullable().alter();
+  });
   await knex.schema.alterTable('submissions', (t) => {
     t.dropUnique(['service_id', 'week_start'], 'uq_submission_service_week');
     t.unique('entry_key', { indexName: 'uq_submissions_entry_key' });
@@ -26,7 +28,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('is_na').notNullable().defaultTo(false);
   });
   await knex.raw(
-    'ALTER TABLE submission_responses ADD CONSTRAINT chk_submission_response_state CHECK (NOT (is_done = 1 AND is_na = 1))',
+    'ALTER TABLE submission_responses ADD CONSTRAINT chk_submission_response_state CHECK (NOT (is_done AND is_na))',
   );
 }
 

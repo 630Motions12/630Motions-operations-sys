@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { errorMessage } from '../lib/api';
+import { errorMessage } from '../api';
 import { Button, Field } from '../components/ui';
 
 export default function ChangePasswordPage() {

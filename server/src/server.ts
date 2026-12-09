@@ -9,7 +9,7 @@ async function start(): Promise<void> {
   } catch (error) {
     logger.error(
       { err: error, host: env.database.host, port: env.database.port, database: env.database.database },
-      'Unable to reach MySQL. Check .env and run `npm run db:setup` before starting the server.',
+      'Unable to reach PostgreSQL. Check DATABASE_URL and run `npm run db:setup` before starting the server.',
     );
     process.exitCode = 1;
     await closeDatabase();

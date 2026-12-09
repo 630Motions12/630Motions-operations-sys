@@ -1,0 +1,13 @@
+630 MOTIONS FILM PRODUCTION PORTAL
+
+This portal is part of the unified TypeScript/Node.js application and uses PostgreSQL.
+
+From the repository root:
+1. Install Node.js 20+ and npm 10+.
+2. Create server/.env from server/.env.example.
+3. Set DATABASE_URL to the Neon PostgreSQL connection string.
+4. Run npm install, then npm run db:migrate.
+5. Run npm run dev.
+6. Open http://localhost:5173/film-production/.
+
+The original SQLite database and backup files are kept under this folder until the later data import. Do not delete or overwrite them. The database import has not been run yet.

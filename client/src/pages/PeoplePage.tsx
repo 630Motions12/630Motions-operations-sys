@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { FileDown, FileUp, FileX } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDate, formatMoney } from '../lib/format';
 import type { Row } from '../lib/types';
 import { useAuth } from '../auth/AuthContext';

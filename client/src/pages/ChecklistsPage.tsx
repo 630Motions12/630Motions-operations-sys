@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Plus, Printer, Users2 } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import type { PageMeta, Row } from '../lib/types';
 import { addDaysISO, addWeeksISO, formatDate, formatWeekRange, startOfWeekISO, titleCase, todayISO } from '../lib/format';
 import { useAuth } from '../auth/AuthContext';

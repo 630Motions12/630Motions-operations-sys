@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, MessageSquare } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDate, todayISO } from '../lib/format';
 import type { Row } from '../lib/types';
 import { useAuth } from '../auth/AuthContext';
@@ -68,7 +68,7 @@ export default function TasksPage() {
   const fields: ResourceField[] = [
     { name: 'title', label: 'Task title', required: true, minLength: 2, maxLength: 190, span: 2 },
     { name: 'description', label: 'Description', type: 'textarea', maxLength: 4000, clearable: true, span: 2 },
-    { name: 'assigneeUserId', label: 'Assignee', type: 'select', options: lookups.users, placeholder: 'Unassigned', clearable: true },
+    { name: 'assigneeUserId', label: 'Assignee', type: 'select', options: lookups.taskAssignees, placeholder: 'Unassigned', clearable: true },
     { name: 'projectId', label: 'Project', type: 'select', options: lookups.projects, placeholder: 'No project', clearable: true },
     { name: 'serviceId', label: 'Service line', type: 'select', options: lookups.services, placeholder: 'General', clearable: true },
     { name: 'priority', label: 'Priority', type: 'select', options: ['Low', 'Medium', 'High', 'Critical'].map((value) => ({ value, label: value })), defaultValue: 'Medium' },
@@ -115,7 +115,7 @@ export default function TasksPage() {
       filters={[
         { name: 'status', label: 'Statuses', options: ['Pending', 'In Progress', 'Completed', 'Blocked'].map((value) => ({ value, label: value })) },
         { name: 'priority', label: 'Priorities', options: ['Low', 'Medium', 'High', 'Critical'].map((value) => ({ value, label: value })) },
-        { name: 'assigneeUserId', label: 'Assignees', options: lookups.users },
+        { name: 'assigneeUserId', label: 'Assignees', options: lookups.taskAssignees },
         { name: 'projectId', label: 'Projects', options: lookups.projects },
       ]}
       searchPlaceholder="Search tasks, descriptions or assignees…"

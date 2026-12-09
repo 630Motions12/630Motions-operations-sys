@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, ListChecks, Plus, Save, Settings2, Trash2, Wallet } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { useToast } from '../components/ToastProvider';
 import { useLookups, type CompanySettings, type PayrollSettings } from '../components/LookupContext';
 import { Button, Card, CardHeader, ErrorState, Field, Loader, PageHeader } from '../components/ui';

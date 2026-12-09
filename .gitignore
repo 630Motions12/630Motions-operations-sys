@@ -3,6 +3,8 @@ dist/
 .env
 .env.*
 !.env.example
+!server/.env
+!film-production-portal/exact-system/.env.local
 *.log
 logs/
 coverage/
@@ -11,3 +13,6 @@ Thumbs.db
 .inspect/
 server/var/
 *.local
+!film-production-portal/exact-system/.env.local
+*.pyc
+*.tsbuildinfo

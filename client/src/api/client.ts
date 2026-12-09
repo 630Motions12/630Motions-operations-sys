@@ -1,4 +1,4 @@
-import type { ApiResponse, AuthUser, PageMeta } from './types';
+import type { ApiResponse, AuthUser, PageMeta } from '../lib/types';
 
 const AUTH_EXPIRED_EVENT = 'auth:expired';
 

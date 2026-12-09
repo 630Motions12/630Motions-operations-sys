@@ -10,12 +10,16 @@ const dropServiceIndex = (knex: Knex) =>
     t.dropIndex(['service_id'], 'idx_submissions_service_tmp');
   });
 
+async function setRoleConstraint(knex: Knex, roles: string[]): Promise<void> {
+  const allowed = roles.map((role) => `'${role.replace(/'/g, "''")}'`).join(', ');
+  await knex.raw('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
+  await knex.raw(`ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN (${allowed}))`);
+}
+
 export async function up(knex: Knex): Promise<void> {
   await knex('users').where({ role: 'head' }).update({ role: 'staff' });
   await knex('users').where({ role: 'ceo' }).update({ role: 'admin' });
-  await knex.schema.alterTable('users', (t) => {
-    t.enu('role', ['admin', 'manager', 'staff']).notNullable().defaultTo('staff').alter();
-  });
+  await setRoleConstraint(knex, ['admin', 'manager', 'staff']);
 
   await addServiceIndex(knex);
   await knex.schema.alterTable('submissions', (t) => {
@@ -23,7 +27,7 @@ export async function up(knex: Knex): Promise<void> {
     t.dropIndex(['submission_date'], 'idx_submissions_date');
   });
   await knex('submissions').update({
-    submission_date: knex.raw('DATE_SUB(submission_date, INTERVAL WEEKDAY(submission_date) DAY)'),
+    submission_date: knex.raw("(submission_date - ((EXTRACT(ISODOW FROM submission_date)::int - 1) * INTERVAL '1 day'))::date"),
   });
 
   const duplicate = await knex('submissions')
@@ -60,7 +64,5 @@ export async function down(knex: Knex): Promise<void> {
   });
   await dropServiceIndex(knex);
 
-  await knex.schema.alterTable('users', (t) => {
-    t.enu('role', ['admin', 'manager', 'head', 'ceo', 'staff']).notNullable().defaultTo('staff').alter();
-  });
+  await setRoleConstraint(knex, ['admin', 'manager', 'head', 'ceo', 'staff']);
 }

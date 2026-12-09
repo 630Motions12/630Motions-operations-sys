@@ -15,7 +15,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDateTime, formatMoney, formatMonth, todayISO } from '../lib/format';
 import type { Row } from '../lib/types';
 import { useAuth } from '../auth/AuthContext';

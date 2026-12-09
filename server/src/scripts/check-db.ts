@@ -10,9 +10,9 @@ const checks: { table: string; minimum: number; label: string }[] = [
 
 async function main(): Promise<void> {
   await db.raw('SELECT 1');
-  const version = await db.raw("SELECT VERSION() AS version, DATABASE() AS name");
-  const row = (version as unknown as { 0: { 0: { version: string; name: string } } })[0][0];
-  console.log(`Connected to MySQL ${row.version}, database "${row.name}".`);
+  const version = await db.raw('SELECT version() AS version, current_database() AS name');
+  const row = (version as unknown as { rows: { version: string; name: string }[] }).rows[0]!;
+  console.log(`Connected to PostgreSQL ${row.version}, database "${row.name}".`);
 
   let failed = false;
   for (const check of checks) {

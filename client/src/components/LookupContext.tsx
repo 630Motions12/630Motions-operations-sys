@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
+import { api } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import type { Row } from '../lib/types';
 
@@ -46,6 +46,7 @@ interface LookupValue {
   clients: Option[];
   projects: Option[];
   users: Option[];
+  taskAssignees: Option[];
   managerUsers: Option[];
   employees: Option[];
   assets: Option[];
@@ -116,6 +117,16 @@ export function LookupProvider({ children }: { children: ReactNode }) {
       clients: toOptions(clientsQuery.data ?? [], (row) => String(row.name)),
       projects: toOptions(projectsQuery.data ?? [], (row) => (row.clientName ? `${row.name} · ${row.clientName}` : String(row.name))),
       users: toOptions(usersQuery.data ?? [], (row) => `${row.fullName} (${row.role})`),
+      taskAssignees: toOptions(usersQuery.data ?? [], (row) => {
+        const department = row.role === 'staff'
+          ? row.staffCategory === 'partnership'
+            ? 'Partnership'
+            : row.staffCategory === 'business_development'
+              ? 'Business Development'
+              : null
+          : null;
+        return `${department ? `${department} · ` : ''}${row.fullName} (${row.role})`;
+      }),
       managerUsers: toOptions((usersQuery.data ?? []).filter((row) => row.role === 'admin' || row.role === 'manager'), (row) => `${row.fullName} (${row.role})`),
       employees: toOptions(peopleQuery.data ?? [], (row) => `${row.fullName}${row.employeeNo ? ` · ${row.employeeNo}` : ''}`),
       assets: toOptions(assetsQuery.data ?? [], (row) => `${row.name}${row.assetCode ? ` · ${row.assetCode}` : ''}`),

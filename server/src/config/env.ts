@@ -22,14 +22,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
 
+  DB_CLIENT: z.enum(['pg']).default('pg'),
   DATABASE_URL: z.string().optional(),
-  MYSQL_HOST: z.string().default('127.0.0.1'),
-  MYSQL_PORT: z.coerce.number().int().positive().default(3306),
-  MYSQL_USER: z.string().default('root'),
-  MYSQL_PASSWORD: z.string().default(''),
-  MYSQL_DATABASE: z.string().default('630motions'),
-  MYSQL_POOL_MIN: z.coerce.number().int().min(0).default(2),
-  MYSQL_POOL_MAX: z.coerce.number().int().min(1).default(10),
+  DB_POOL_MIN: z.coerce.number().int().min(0).default(2),
+  DB_POOL_MAX: z.coerce.number().int().min(1).default(10),
 
   JWT_ACCESS_SECRET: z.string().optional(),
   JWT_REFRESH_SECRET: z.string().optional(),
@@ -62,27 +58,26 @@ if (isProduction && (!raw.JWT_ACCESS_SECRET || !raw.JWT_REFRESH_SECRET)) {
   throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET are required in production.');
 }
 
-const database = raw.DATABASE_URL
-  ? (() => {
-      const url = new URL(raw.DATABASE_URL);
-      if (!url.pathname || url.pathname === '/') {
-        throw new Error('DATABASE_URL must include a database name, e.g. mysql://user:pass@host:3306/630motions');
-      }
-      return {
-        host: url.hostname,
-        port: url.port ? Number(url.port) : 3306,
-        user: decodeURIComponent(url.username),
-        password: decodeURIComponent(url.password),
-        database: decodeURIComponent(url.pathname.replace(/^\//, '')),
-      };
-    })()
-  : {
-      host: raw.MYSQL_HOST,
-      port: raw.MYSQL_PORT,
-      user: raw.MYSQL_USER,
-      password: raw.MYSQL_PASSWORD,
-      database: raw.MYSQL_DATABASE,
-    };
+if (!raw.DATABASE_URL?.trim()) {
+  throw new Error('DATABASE_URL is required. Configure the PostgreSQL connection before starting the application.');
+}
+
+const database = (() => {
+  const url = new URL(raw.DATABASE_URL!);
+  if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
+    throw new Error('DATABASE_URL must use postgres:// or postgresql://.');
+  }
+  if (!url.pathname || url.pathname === '/') throw new Error('DATABASE_URL must include a database name.');
+  return {
+    client: raw.DB_CLIENT,
+    url: raw.DATABASE_URL,
+    host: url.hostname,
+    port: url.port ? Number(url.port) : 5432,
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: decodeURIComponent(url.pathname.replace(/^\//, '')),
+  };
+})();
 
 const cookieSecure = raw.COOKIE_SECURE ?? isProduction;
 
@@ -97,8 +92,9 @@ export const env = {
   logLevel: raw.LOG_LEVEL,
   database: {
     ...database,
-    poolMin: raw.MYSQL_POOL_MIN,
-    poolMax: raw.MYSQL_POOL_MAX,
+    client: database.client,
+    poolMin: raw.DB_POOL_MIN,
+    poolMax: raw.DB_POOL_MAX,
   },
   auth: {
     accessSecret: raw.JWT_ACCESS_SECRET || fallbackSecret('access'),

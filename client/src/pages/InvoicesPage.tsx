@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Ban, Eye, Printer } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { addDaysISO, formatDate, formatMoney, todayISO } from '../lib/format';
 import type { Row } from '../lib/types';
 import { useAuth } from '../auth/AuthContext';

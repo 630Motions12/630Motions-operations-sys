@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, KeyRound, Pencil, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDateTime } from '../lib/format';
 import type { PageMeta, Role, Row, StaffCategory } from '../lib/types';
 import { useAuth } from '../auth/AuthContext';

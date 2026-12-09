@@ -11,6 +11,7 @@ import {
   Coins,
   Contact,
   FileText,
+  Film,
   FolderKanban,
   LayoutDashboard,
   ListTodo,
@@ -35,8 +36,11 @@ interface NavItem {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
+  external?: boolean;
   adminOnly?: boolean;
   managerOnly?: boolean;
+  sharedSystemAccess?: boolean;
+  filmProductionAccess?: boolean;
 }
 
 interface NavGroup {
@@ -57,6 +61,8 @@ const NAV: NavGroup[] = [
       { to: '/projects', label: 'Projects', icon: FolderKanban },
       { to: '/feedback', label: 'Client feedback', icon: MessageSquare, managerOnly: true },
       { to: '/clients', label: 'Clients', icon: Users2 },
+      { to: 'film-production', label: 'Film production portal', icon: Film, external: true, filmProductionAccess: true },
+      { to: 'shared-system', label: 'Shared team system', icon: Users2, external: true, sharedSystemAccess: true },
     ],
   },
   {
@@ -126,6 +132,15 @@ const PAGE_TITLES: Record<string, string> = {
   '/profile': 'My profile',
 };
 
+const sharedSystemBaseUrl =
+  import.meta.env.VITE_SHARED_SYSTEM_URL ||
+  `${window.location.protocol}//${window.location.hostname}:4100`;
+const filmProductionBaseUrl =
+  import.meta.env.VITE_FILM_PRODUCTION_URL ||
+  `${window.location.protocol}//${window.location.hostname}:3001`;
+const sharedSystemUrl = `${sharedSystemBaseUrl.replace(/\/$/, '')}/login?reauth=1`;
+const filmProductionUrl = `${filmProductionBaseUrl.replace(/\/$/, '')}/?signin=1`;
+
 export function AppShell() {
   const { user, isAdmin, isManager, logout } = useAuth();
   const [open, setOpen] = useState(false);
@@ -142,6 +157,12 @@ export function AppShell() {
   };
 
   const visible = (item: NavItem): boolean => {
+    if (item.sharedSystemAccess) {
+      return isAdmin || Boolean(user?.serviceIds.some((serviceId) => serviceId === 'software' || serviceId === 'website'));
+    }
+    if (item.filmProductionAccess) {
+      return isAdmin || Boolean(user?.serviceIds.some((serviceId) => serviceId === 'photo' || serviceId === 'film' || serviceId === 'video'));
+    }
     if (item.adminOnly) return isAdmin;
     if (item.managerOnly) return isManager;
     return true;
@@ -168,15 +189,28 @@ export function AppShell() {
               <div className="nav-group" key={group.label}>
                 <span className="nav-label">{group.label}</span>
                 {items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.to === '/'}
-                    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                  >
-                    <item.icon size={17} />
-                    <span>{item.label}</span>
-                  </NavLink>
+                  item.external ? (
+                    <a
+                      key={item.to}
+                      href={item.to === 'film-production' ? filmProductionUrl : sharedSystemUrl}
+                      className="nav-link"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <item.icon size={17} />
+                      <span>{item.label}</span>
+                    </a>
+                  ) : (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.to === '/'}
+                      className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                    >
+                      <item.icon size={17} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  )
                 ))}
               </div>
             );

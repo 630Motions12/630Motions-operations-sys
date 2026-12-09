@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, KeyRound, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
-import { errorMessage } from '../lib/api';
+import { errorMessage } from '../api';
 import { Button, Field } from '../components/ui';
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const requestedNext = new URLSearchParams(location.search).get('next');
+  const safeNext = requestedNext?.startsWith('/film-production') ? requestedNext : undefined;
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -16,7 +18,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   if (!loading && user) {
-    return <Navigate to={user.mustChangePassword ? '/change-password' : '/'} replace />;
+    return <Navigate to={user.mustChangePassword ? '/change-password' : safeNext ?? '/'} replace />;
   }
 
   const submit = async (event: React.FormEvent) => {
@@ -26,7 +28,7 @@ export default function LoginPage() {
     try {
       const signedIn = await login(identifier.trim(), password);
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(signedIn.mustChangePassword ? '/change-password' : from && from !== '/login' ? from : '/', { replace: true });
+      navigate(signedIn.mustChangePassword ? '/change-password' : safeNext ?? (from && from !== '/login' ? from : '/'), { replace: true });
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {

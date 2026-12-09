@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, Plus, Printer, ReceiptText, Trash2 } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDate, formatMoney, todayISO } from '../lib/format';
 import type { Row } from '../lib/types';
 import { useAuth } from '../auth/AuthContext';

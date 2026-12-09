@@ -21,9 +21,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['project_id', 'created_at'], 'idx_project_updates_project');
     t.foreign('project_id').references('id').inTable('projects').onDelete('CASCADE').onUpdate('CASCADE');
     t.foreign('author_id').references('id').inTable('users').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('task_comments', (t) => {
@@ -35,9 +32,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['task_id', 'created_at'], 'idx_task_comments_task');
     t.foreign('task_id').references('id').inTable('tasks').onDelete('CASCADE').onUpdate('CASCADE');
     t.foreign('author_id').references('id').inTable('users').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('feedback', (t) => {
@@ -60,9 +54,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('project_id').references('id').inTable('projects').onDelete('CASCADE').onUpdate('CASCADE');
     t.foreign('assigned_to_user_id').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('resolved_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('feedback_replies', (t) => {
@@ -74,9 +65,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['feedback_id', 'created_at'], 'idx_feedback_replies_item');
     t.foreign('feedback_id').references('id').inTable('feedback').onDelete('CASCADE').onUpdate('CASCADE');
     t.foreign('author_id').references('id').inTable('users').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('notifications', (t) => {
@@ -91,9 +79,6 @@ export async function up(knex: Knex): Promise<void> {
     t.datetime('created_at').notNullable().defaultTo(knex.fn.now());
     t.index(['user_id', 'read_at', 'created_at'], 'idx_notifications_user');
     t.foreign('user_id').references('id').inTable('users').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.raw('ALTER TABLE feedback ADD CONSTRAINT chk_feedback_rating CHECK (rating IS NULL OR rating BETWEEN 1 AND 5)');

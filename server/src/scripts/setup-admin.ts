@@ -22,7 +22,10 @@ export async function setupAdministrator(): Promise<void> {
   const connection = await db.client.acquireConnection();
   let acquired = false;
   try {
-    const lockRows = (await db.raw('SELECT GET_LOCK(?, 10) AS acquired', [LOCK_NAME]).connection(connection)) as unknown as [Array<{ acquired: number }>];
+    const lockRows = (await db.raw(
+      'SELECT pg_try_advisory_lock(hashtext(?)::bigint) AS acquired',
+      [LOCK_NAME],
+    ).connection(connection)) as unknown as [Array<{ acquired: boolean | number }>];
     acquired = Number(lockRows[0][0]?.acquired ?? 0) === 1;
     if (!acquired) throw new Error('Another administrator setup is running. Try again shortly.');
 
@@ -40,7 +43,12 @@ export async function setupAdministrator(): Promise<void> {
     });
   } finally {
     try {
-      if (acquired) await db.raw('SELECT RELEASE_LOCK(?)', [LOCK_NAME]).connection(connection);
+      if (acquired) {
+        await db.raw(
+          'SELECT pg_advisory_unlock(hashtext(?)::bigint)',
+          [LOCK_NAME],
+        ).connection(connection);
+      }
     } finally {
       await db.client.releaseConnection(connection);
     }

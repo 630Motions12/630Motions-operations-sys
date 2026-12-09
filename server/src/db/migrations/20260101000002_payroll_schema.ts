@@ -24,9 +24,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('submitted_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('approved_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('payroll_records', (t) => {
@@ -48,9 +45,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['employee_id'], 'idx_payroll_records_employee');
     t.foreign('run_id').references('id').inTable('payroll_runs').onDelete('CASCADE').onUpdate('CASCADE');
     t.foreign('employee_id').references('id').inTable('employees').onDelete('RESTRICT').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('tax_settings', (t) => {
@@ -66,9 +60,6 @@ export async function up(knex: Knex): Promise<void> {
     t.timestamps(true, true);
     t.index(['tax_type', 'effective_from'], 'idx_tax_type_effective');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.raw(

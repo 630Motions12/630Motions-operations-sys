@@ -17,9 +17,6 @@ export async function up(knex: Knex): Promise<void> {
     t.datetime('last_login_at').nullable();
     t.datetime('password_changed_at').nullable();
     t.timestamps(true, true);
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('user_services', (t) => {
@@ -40,9 +37,6 @@ export async function up(knex: Knex): Promise<void> {
     t.datetime('created_at').notNullable().defaultTo(knex.fn.now());
     t.index(['user_id', 'expires_at'], 'idx_refresh_user_expiry');
     t.foreign('user_id').references('id').inTable('users').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('services', (t) => {
@@ -52,9 +46,6 @@ export async function up(knex: Knex): Promise<void> {
     t.string('accent', 20).notNullable().defaultTo('#C9A227');
     t.integer('display_order').unsigned().notNullable().defaultTo(0);
     t.timestamps(true, true);
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('checklist_sections', (t) => {
@@ -66,9 +57,6 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('display_order').unsigned().notNullable().defaultTo(0);
     t.index(['service_id', 'display_order'], 'idx_sections_service_order');
     t.foreign('service_id').references('id').inTable('services').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('checklist_items', (t) => {
@@ -78,9 +66,6 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('display_order').unsigned().notNullable().defaultTo(0);
     t.index(['section_id', 'display_order'], 'idx_items_section_order');
     t.foreign('section_id').references('id').inTable('checklist_sections').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('submissions', (t) => {
@@ -105,9 +90,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('service_id').references('id').inTable('services').onDelete('RESTRICT').onUpdate('CASCADE');
     t.foreign('prepared_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('submission_responses', (t) => {
@@ -120,9 +102,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['item_id'], 'idx_responses_item');
     t.foreign('submission_id').references('id').inTable('submissions').onDelete('CASCADE').onUpdate('CASCADE');
     t.foreign('item_id').references('id').inTable('checklist_items').onDelete('CASCADE').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('app_settings', (t) => {
@@ -131,17 +110,11 @@ export async function up(knex: Knex): Promise<void> {
     t.bigInteger('updated_by').unsigned().nullable();
     t.datetime('updated_at').notNullable().defaultTo(knex.fn.now());
     t.foreign('updated_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('document_counters', (t) => {
     t.string('counter_key', 60).primary();
     t.integer('counter_value').unsigned().notNullable().defaultTo(0);
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('audit_events', (t) => {
@@ -161,9 +134,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['entity_type', 'entity_id'], 'idx_audit_entity');
     t.index(['action'], 'idx_audit_action');
     t.foreign('actor_user_id').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 }
 

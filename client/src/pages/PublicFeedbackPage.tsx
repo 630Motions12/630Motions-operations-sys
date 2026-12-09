@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Send } from 'lucide-react';
-import { errorMessage, publicRequest } from '../lib/api';
+import { errorMessage, publicRequest } from '../api';
 import { formatDateTime } from '../lib/format';
 import type { ProjectUpdate } from '../lib/types';
 import { Badge, Button, ErrorState, Field, Spinner } from '../components/ui';

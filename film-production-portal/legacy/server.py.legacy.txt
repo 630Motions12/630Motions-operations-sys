@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""FPMS local/team backend. Standard library only; do not expose directly to the public internet."""
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from datetime import datetime, date
+from decimal import Decimal, InvalidOperation
+import sqlite3, json, os, secrets, hashlib, hmac, time, csv, io, sys, shutil, argparse, re
+
+ROOT=Path(__file__).resolve().parent
+DB_PATH=Path(os.getenv("FPMS_DB_PATH", ROOT/"data"/"fpms.sqlite3"))
+DB_PATH.parent.mkdir(parents=True,exist_ok=True)
+ADMIN_USER=os.getenv("FPMS_ADMIN_USER","waiswajonathan@gmail.com")
+ADMIN_PASS=os.getenv("FPMS_ADMIN_PASSWORD","")
+PBKDF2_ROUNDS=310000
+TOKEN_TTL=8*3600
+TOKENS={}
+LOGIN_FAILURES={}
+ROLES={"admin":{"read","write","reports","admin","finance_approve"},
+       "manager":{"read","write","reports"},
+       "finance":{"read","write","reports","finance_approve"},
+       "production":{"read","write","reports"},
+       "viewer":{"read","reports"}}
+COLLECTIONS=("projects","cast","crew","equipment","locations","contracts","schedules","production","sceneLogs","mediaLogs","budgets","commitments","expenses","payments","receipts","invoices","post","campaigns","deliverables","festivals","distribution","revenue","issues","audit")
+MAX_BODY=15_000_000
+
+class ManagedConnection(sqlite3.Connection):
+    def __exit__(self, typ, value, tb):
+        try:
+            self.commit() if typ is None else self.rollback()
+        finally: self.close()
+        return False
+
+def connect():
+    c=sqlite3.connect(DB_PATH,timeout=20,factory=ManagedConnection)
+    c.row_factory=sqlite3.Row
+    c.execute("PRAGMA foreign_keys=ON")
+    c.execute("PRAGMA journal_mode=WAL")
+    c.execute("PRAGMA busy_timeout=20000")
+    return c
+
+def password_hash(password,salt=None):
+    salt=salt or secrets.token_bytes(16)
+    return salt,hashlib.pbkdf2_hmac("sha256",password.encode("utf-8"),salt,PBKDF2_ROUNDS)
+
+def init_db():
+    with connect() as c:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,username TEXT UNIQUE NOT NULL,pass_hash BLOB NOT NULL,salt BLOB NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','manager','finance','production','viewer')),active INTEGER NOT NULL DEFAULT 1,created TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,updated TEXT DEFAULT CURRENT_TIMESTAMP,version INTEGER NOT NULL DEFAULT 1);
+        CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,username TEXT,action TEXT,record TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS report_snapshots(id INTEGER PRIMARY KEY,report_type TEXT NOT NULL,filters TEXT NOT NULL,payload TEXT NOT NULL,generated_by TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS ledger_entries(id INTEGER PRIMARY KEY,entry_ref TEXT UNIQUE NOT NULL,project TEXT NOT NULL,entry_date TEXT NOT NULL,description TEXT NOT NULL,debit_account TEXT NOT NULL,credit_account TEXT NOT NULL,amount_minor INTEGER NOT NULL CHECK(amount_minor>0),currency TEXT NOT NULL DEFAULT 'UGX',source_ref TEXT,created_by TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE TABLE IF NOT EXISTS backups(id INTEGER PRIMARY KEY,path TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP,created_by TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS finance_periods(id INTEGER PRIMARY KEY,period TEXT UNIQUE NOT NULL,status TEXT NOT NULL CHECK(status IN ('open','closed')),closed_by TEXT,closed_at TEXT);
+        CREATE TABLE IF NOT EXISTS reconciliations(id INTEGER PRIMARY KEY,account_name TEXT NOT NULL,period TEXT NOT NULL,statement_balance_minor INTEGER NOT NULL,book_balance_minor INTEGER NOT NULL,difference_minor INTEGER NOT NULL,status TEXT NOT NULL,created_by TEXT NOT NULL,created TEXT DEFAULT CURRENT_TIMESTAMP);
+        CREATE INDEX IF NOT EXISTS idx_audit_created ON audit(created);
+        CREATE INDEX IF NOT EXISTS idx_ledger_project_date ON ledger_entries(project,entry_date);
+        """)
+        # Backward-compatible migration for databases created before account activation
+        # was introduced. Existing users remain active and their credentials are untouched.
+        user_columns={row["name"] for row in c.execute("PRAGMA table_info(users)").fetchall()}
+        if "active" not in user_columns:
+            c.execute("ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
+        # Earlier FPMS databases stored the workspace JSON without the metadata
+        # columns used by authenticated workspace sync. Add them in place so the
+        # existing production data is retained.
+        workspace_columns={row["name"] for row in c.execute("PRAGMA table_info(workspace)").fetchall()}
+        if "updated" not in workspace_columns:
+            c.execute("ALTER TABLE workspace ADD COLUMN updated TEXT")
+        if "version" not in workspace_columns:
+            c.execute("ALTER TABLE workspace ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+        c.execute("UPDATE workspace SET updated=CURRENT_TIMESTAMP WHERE updated IS NULL")
+        if not c.execute("SELECT 1 FROM users WHERE username=?",(ADMIN_USER,)).fetchone():
+            # A fresh install always receives a random, printed-once password if none was supplied.
+            initial=ADMIN_PASS or secrets.token_urlsafe(18)
+            salt,ph=password_hash(initial)
+            c.execute("INSERT INTO users(username,pass_hash,salt,role) VALUES(?,?,?,'admin')",(ADMIN_USER,ph,salt))
+            if not ADMIN_PASS:
+                print("\nINITIAL FPMS ADMIN PASSWORD (save it now): "+initial+"\n",flush=True)
+        if not c.execute("SELECT 1 FROM workspace WHERE id=1").fetchone():
+            c.execute("INSERT INTO workspace(id,payload) VALUES(1,?)",(json.dumps(default_workspace()),))
+
+def default_workspace():
+    return {k:[] for k in COLLECTIONS}
+
+def audit(user,action,record):
+    with connect() as c:c.execute("INSERT INTO audit(username,action,record) VALUES(?,?,?)",(user,action,str(record)[:1000]))
+
+def verify_password(password,row):
+    # Existing databases used 260k rounds; new records use 310k. Verify both to preserve logins.
+    for rounds in (PBKDF2_ROUNDS,260000):
+        candidate=hashlib.pbkdf2_hmac("sha256",password.encode(),row["salt"],rounds)
+        if hmac.compare_digest(candidate,row["pass_hash"]): return True
+    return False
+
+def get_user(token):
+    ent=TOKENS.get(token)
+    if not ent:return None
+    if ent["expires"]<time.time():
+        TOKENS.pop(token,None);return None
+    with connect() as c:
+        row=c.execute("SELECT username,role,active FROM users WHERE username=?",(ent["username"],)).fetchone()
+    if not row or not row["active"]:
+        TOKENS.pop(token,None);return None
+    return ent
+
+def valid_workspace(ws):
+    if not isinstance(ws,dict): raise ValueError("workspace must be an object")
+    if len(json.dumps(ws,ensure_ascii=False))>MAX_BODY: raise ValueError("Workspace too large")
+    for key,val in ws.items():
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,60}",str(key)): raise ValueError("Invalid collection name")
+        if not isinstance(val,(list,dict)): raise ValueError("Collection values must be arrays or objects")
+        if isinstance(val,list) and len(val)>100000: raise ValueError("Too many records in "+key)
+    return ws
+
+def schedule_conflicts(ws):
+    rows=ws.get("schedules",[])
+    if not isinstance(rows,list):return []
+    active=[r for r in rows if isinstance(r,dict) and str(r.get("status","")).lower() not in ("cancelled","completed")]
+    conflicts=[]
+    for i,a in enumerate(active):
+        if not a.get("date") or not a.get("location") or not a.get("call") or not a.get("wrap"):continue
+        try:
+            start=datetime.fromisoformat(a["date"]+"T"+a["call"])
+            end=datetime.fromisoformat(a["date"]+"T"+a["wrap"])
+            if end<=start: end=end.replace(day=end.day) # overnight is treated invalid below
+            if end<=start: conflicts.append({"records":[a.get("id")],"reason":"Wrap time must be after call time"});continue
+        except Exception:continue
+        for b in active[i+1:]:
+            if a.get("date")!=b.get("date") or str(a.get("location","")).strip().lower()!=str(b.get("location","")).strip().lower():continue
+            try:
+                bs=datetime.fromisoformat(b["date"]+"T"+b["call"]);be=datetime.fromisoformat(b["date"]+"T"+b["wrap"])
+            except Exception:continue
+            if be>bs and start<be and bs<end:
+                conflicts.append({"records":[a.get("id"),b.get("id")],"date":a["date"],"location":a["location"],"reason":"Overlapping shoot bookings at the same location"})
+    return conflicts
+
+def minor_units(value):
+    try:
+        d=Decimal(str(value))
+        if not d.is_finite() or d<=0: raise ValueError("Amount must be greater than zero")
+        return int((d*100).quantize(Decimal("1")))
+    except (InvalidOperation,ValueError):raise ValueError("Invalid monetary amount")
+
+def balance_minor(value):
+    try:
+        d=Decimal(str(value))
+        if not d.is_finite(): raise ValueError("Invalid balance")
+        return int((d*100).quantize(Decimal("1")))
+    except (InvalidOperation,ValueError): raise ValueError("Invalid account balance")
+
+def pdf_bytes(title,lines):
+    # Minimal valid one-page PDF, ASCII-safe text. Reports retain full data in one simple PDF.
+    def esc(s):return str(s).encode("ascii","replace").decode().replace("\\","\\\\").replace("(","\\(").replace(")","\\)")
+    text=["BT","/F1 10 Tf","50 790 Td"]
+    for idx,line in enumerate([title,"Generated: "+datetime.now().isoformat(timespec="seconds"),""]+list(lines)):
+        if idx: text.append("0 -15 Td")
+        text.append("("+esc(line)[:180]+") Tj")
+    text.append("ET")
+    stream="\n".join(text).encode("ascii")
+    objs=[b"<< /Type /Catalog /Pages 2 0 R >>",b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",b"<< /Length "+str(len(stream)).encode()+b" >>\nstream\n"+stream+b"\nendstream"]
+    out=bytearray(b"%PDF-1.4\n"); offsets=[0]
+    for n,obj in enumerate(objs,1):
+        offsets.append(len(out));out.extend(f"{n} 0 obj\n".encode()+obj+b"\nendobj\n")
+    xref=len(out);out.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode())
+    for off in offsets[1:]:out.extend(f"{off:010d} 00000 n \n".encode())
+    out.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF".encode())
+    return bytes(out)
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT),**kw)
+    def log_message(self,fmt,*args):print("[fpms]",fmt%args)
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("X-Frame-Options","DENY")
+        self.send_header("Referrer-Policy","strict-origin-when-cross-origin")
+        self.send_header("Permissions-Policy","camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'")
+        super().end_headers()
+    def send_json(self,status,obj):
+        data=json.dumps(obj,ensure_ascii=False).encode()
+        self.send_response(status);self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Content-Length",str(len(data)));self.send_header("Cache-Control","no-store");self.send_header("X-Content-Type-Options","nosniff");self.end_headers();self.wfile.write(data)
+    def body(self):
+        try:n=int(self.headers.get("Content-Length","0"))
+        except ValueError:raise ValueError("Invalid content length")
+        if n<0 or n>MAX_BODY:raise ValueError("Request too large")
+        raw=self.rfile.read(n)
+        try:return json.loads(raw or b"{}")
+        except Exception:raise ValueError("Invalid JSON body")
+    def user(self,permission="read"):
+        auth=self.headers.get("Authorization","");token=auth[7:] if auth.startswith("Bearer ") else ""
+        u=get_user(token)
+        if not u:self.send_json(401,{"error":"Authentication required"});return None
+        if permission not in ROLES.get(u["role"],set()):self.send_json(403,{"error":"Permission denied"});return None
+        return u
+    def do_GET(self):
+        path=self.path.split("?",1)[0]
+        allowed={"/","/index.html","/css/styles.css","/css/crm-baseline.css","/js/app.js","/js/shared-system-config.js","/favicon.ico"}
+        if not path.startswith("/api/") and path not in allowed:return self.send_json(404,{"error":"Not found"})
+        if path=="/api/health":return self.send_json(200,{"status":"ok","service":"FPMS API","database":"sqlite","version":2})
+        if path=="/api/workspace":
+            u=self.user()
+            if not u:return
+            with connect() as c:r=c.execute("SELECT payload,updated,version FROM workspace WHERE id=1").fetchone()
+            return self.send_json(200,{"workspace":json.loads(r["payload"]) if r else default_workspace(),"updated":r["updated"] if r else None,"version":r["version"] if r else 0})
+        if path=="/api/audit":
+            u=self.user("admin")
+            if not u:return
+            with connect() as c:rows=c.execute("SELECT username,action,record,created FROM audit ORDER BY id DESC LIMIT 500").fetchall()
+            return self.send_json(200,{"audit":[dict(x) for x in rows]})
+        if path=="/api/finance/ledger":
+            u=self.user("reports")
+            if not u:return
+            with connect() as c:rows=c.execute("SELECT * FROM ledger_entries ORDER BY entry_date DESC,id DESC LIMIT 5000").fetchall()
+            return self.send_json(200,{"entries":[dict(x) for x in rows]})
+        if path=="/api/finance/trial-balance":
+            u=self.user("reports")
+            if not u:return
+            with connect() as c: rows=c.execute("SELECT debit_account,credit_account,amount_minor FROM ledger_entries").fetchall()
+            totals={}
+            for row in rows:
+                totals.setdefault(row["debit_account"],{"debit_minor":0,"credit_minor":0})["debit_minor"]+=row["amount_minor"]
+                totals.setdefault(row["credit_account"],{"debit_minor":0,"credit_minor":0})["credit_minor"]+=row["amount_minor"]
+            debit=sum(x["debit_minor"] for x in totals.values());credit=sum(x["credit_minor"] for x in totals.values())
+            return self.send_json(200,{"accounts":totals,"total_debit_minor":debit,"total_credit_minor":credit,"balanced":debit==credit})
+        if path=="/api/finance/reconciliation":
+            u=self.user("reports")
+            if not u:return
+            with connect() as c: rows=c.execute("SELECT * FROM reconciliations ORDER BY id DESC LIMIT 500").fetchall()
+            return self.send_json(200,{"reconciliations":[dict(x) for x in rows]})
+        if path=="/api/reports/summary":
+            u=self.user("reports")
+            if not u:return
+            with connect() as c:r=c.execute("SELECT payload FROM workspace WHERE id=1").fetchone()
+            ws=json.loads(r["payload"]) if r else default_workspace()
+            return self.send_json(200,{"summary":report_summary(ws)})
+        return super().do_GET()
+    def do_POST(self):
+        try:data=self.body()
+        except Exception as e:return self.send_json(400,{"error":str(e)})
+        path=self.path.split("?",1)[0]
+        if path=="/api/login":
+            username=str(data.get("username",""))[:120];password=str(data.get("password",""))
+            client=self.client_address[0];now=time.time()
+            attempts=[t for t in LOGIN_FAILURES.get(client,[]) if now-t<600]
+            if len(attempts)>=8:
+                return self.send_json(429,{"error":"Too many login attempts. Wait 10 minutes and try again."})
+            with connect() as c:row=c.execute("SELECT * FROM users WHERE username=?",(username,)).fetchone()
+            if not row or not row["active"] or not verify_password(password,row):
+                attempts.append(now);LOGIN_FAILURES[client]=attempts
+                time.sleep(.15)
+                return self.send_json(401,{"error":"Invalid username or password"})
+            LOGIN_FAILURES.pop(client,None)
+            token=secrets.token_urlsafe(36);TOKENS[token]={"username":username,"role":row["role"],"expires":time.time()+TOKEN_TTL}
+            audit(username,"Login","Session created")
+            return self.send_json(200,{"token":token,"username":username,"role":row["role"],"permissions":sorted(ROLES[row["role"]]),"expires_in":TOKEN_TTL})
+        if path=="/api/logout":
+            u=self.user()
+            if not u:return
+            token=self.headers.get("Authorization","")[7:];TOKENS.pop(token,None);audit(u["username"],"Logout","Session closed")
+            return self.send_json(200,{"ok":True})
+        if path=="/api/admin/users":
+            u=self.user("admin")
+            if not u:return
+            username=str(data.get("username","")).strip().lower();password=str(data.get("password",""));role=str(data.get("role","viewer"))
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",username):return self.send_json(400,{"error":"A valid email username is required"})
+            if len(password)<12:return self.send_json(400,{"error":"Password must be at least 12 characters"})
+            if role not in ROLES:return self.send_json(400,{"error":"Invalid role"})
+            salt,ph=password_hash(password)
+            try:
+                with connect() as c:c.execute("INSERT INTO users(username,pass_hash,salt,role) VALUES(?,?,?,?)",(username,ph,salt,role))
+            except sqlite3.IntegrityError:return self.send_json(409,{"error":"User already exists"})
+            audit(u["username"],"User created",username+" ("+role+")")
+            return self.send_json(201,{"ok":True,"username":username,"role":role})
+        if path=="/api/admin/password-reset":
+            # Local machine admin recovery only: requires the process environment secret RESET_ADMIN_PASSWORD.
+            expected=os.getenv("FPMS_RECOVERY_KEY","")
+            if not expected or not secrets.compare_digest(str(data.get("recovery_key","")),expected):
+                return self.send_json(403,{"error":"Password reset is disabled; configure FPMS_RECOVERY_KEY before server start"})
+            username=str(data.get("username",ADMIN_USER));newpass=str(data.get("new_password",""))
+            if len(newpass)<12:return self.send_json(400,{"error":"New password must be at least 12 characters"})
+            salt,ph=password_hash(newpass)
+            with connect() as c:c.execute("UPDATE users SET pass_hash=?,salt=?,active=1 WHERE username=?",(ph,salt,username))
+            TOKENS.clear();audit("system","Admin password reset",username)
+            return self.send_json(200,{"ok":True})
+        if path=="/api/finance/reconciliation":
+            u=self.user("finance_approve")
+            if not u:return
+            try:
+                account=str(data["account_name"]).strip();period=str(data["period"])
+                datetime.strptime(period+"-01","%Y-%m-%d")
+                statement=balance_minor(data["statement_balance"]);book=balance_minor(data["book_balance"])
+                if not account or len(account)>120:raise ValueError("Account name is required")
+                diff=statement-book;status="matched" if diff==0 else "unmatched"
+                with connect() as c:c.execute("INSERT INTO reconciliations(account_name,period,statement_balance_minor,book_balance_minor,difference_minor,status,created_by) VALUES(?,?,?,?,?,?,?)",(account,period,statement,book,diff,status,u["username"]))
+            except (KeyError,ValueError) as e:return self.send_json(400,{"error":str(e)})
+            audit(u["username"],"Bank reconciliation recorded",account+" "+period+" "+status)
+            return self.send_json(201,{"ok":True,"difference_minor":diff,"status":status})
+        if path=="/api/finance/periods/close":
+            u=self.user("finance_approve")
+            if not u:return
+            period=str(data.get("period",""))
+            try:datetime.strptime(period+"-01","%Y-%m-%d")
+            except ValueError:return self.send_json(400,{"error":"Period must use YYYY-MM"})
+            with connect() as c:c.execute("INSERT INTO finance_periods(period,status,closed_by,closed_at) VALUES(?,'closed',?,CURRENT_TIMESTAMP) ON CONFLICT(period) DO UPDATE SET status='closed',closed_by=excluded.closed_by,closed_at=CURRENT_TIMESTAMP",(period,u["username"]))
+            audit(u["username"],"Financial period closed",period)
+            return self.send_json(200,{"ok":True,"period":period,"status":"closed"})
+        if path=="/api/finance/ledger":
+            u=self.user("finance_approve")
+            if not u:return
+            try:
+                project=str(data["project"]);ref=str(data["entry_ref"]);desc=str(data["description"])
+                debit=str(data["debit_account"]);credit=str(data["credit_account"]);entry_date=str(data["entry_date"])
+                datetime.strptime(entry_date,"%Y-%m-%d");amount=minor_units(data["amount"])
+                if debit==credit:raise ValueError("Debit and credit accounts must differ")
+                if len(ref)>100 or len(desc)>500:raise ValueError("Reference or description too long")
+            except (KeyError,ValueError) as e:return self.send_json(400,{"error":str(e)})
+            period=entry_date[:7]
+            try:
+                with connect() as c:
+                    if c.execute("SELECT 1 FROM finance_periods WHERE period=? AND status='closed'",(period,)).fetchone():
+                        return self.send_json(409,{"error":"Financial period is closed; reopen it through an authorised accounting procedure"})
+                    c.execute("INSERT INTO ledger_entries(entry_ref,project,entry_date,description,debit_account,credit_account,amount_minor,currency,source_ref,created_by) VALUES(?,?,?,?,?,?,?,?,?,?)",(ref,project,entry_date,desc,debit,credit,amount,str(data.get("currency","UGX"))[:3],str(data.get("source_ref","")),u["username"]))
+            except sqlite3.IntegrityError:return self.send_json(409,{"error":"Ledger reference already exists"})
+            audit(u["username"],"Ledger entry posted",ref)
+            return self.send_json(201,{"ok":True,"entry_ref":ref,"amount_minor":amount})
+        if path.startswith("/api/reports/") and path!="/api/reports/summary":
+            u=self.user("reports")
+            if not u:return
+            rtype=path.rsplit("/",1)[-1]
+            with connect() as c:r=c.execute("SELECT payload FROM workspace WHERE id=1").fetchone()
+            ws=json.loads(r["payload"]) if r else default_workspace()
+            summary=report_summary(ws);lines=[f"{k}: {v}" for k,v in summary.items()]
+            with connect() as c:
+                cur=c.execute("INSERT INTO report_snapshots(report_type,filters,payload,generated_by) VALUES(?,?,?,?)",(rtype,json.dumps(data.get("filters",{})),json.dumps(summary),u["username"]))
+                snap=cur.lastrowid
+            audit(u["username"],"Report generated",rtype+" snapshot "+str(snap))
+            lines.append("Report type: "+rtype)
+            pdf=pdf_bytes("FPMS "+rtype+" report",lines)
+            self.send_response(200);self.send_header("Content-Type","application/pdf");self.send_header("Content-Disposition",f'attachment; filename="fpms-{rtype}-report.pdf"');self.send_header("Content-Length",str(len(pdf)));self.send_header("Cache-Control","no-store");self.end_headers();self.wfile.write(pdf);return
+        if path=="/api/admin/backup":
+            u=self.user("admin")
+            if not u:return
+            stamp=datetime.now().strftime("%Y%m%d-%H%M%S");folder=ROOT/"backups";folder.mkdir(exist_ok=True)
+            dest=folder/f"fpms-backup-{stamp}.sqlite3"
+            with connect() as c:
+                target=sqlite3.connect(dest);c.backup(target);target.close()
+            with connect() as c:c.execute("INSERT INTO backups(path,created_by) VALUES(?,?)",(str(dest),u["username"]))
+            audit(u["username"],"Database backup created",dest.name)
+            return self.send_json(201,{"ok":True,"backup":dest.name})
+        return self.send_json(404,{"error":"Not found"})
+    def do_PUT(self):
+        path=self.path.split("?",1)[0]
+        if path!="/api/workspace":return self.send_json(404,{"error":"Not found"})
+        u=self.user("write")
+        if not u:return
+        try:
+            data=self.body();ws=valid_workspace(data.get("workspace"))
+            conflicts=schedule_conflicts(ws)
+            if conflicts:return self.send_json(409,{"error":"Scheduling conflicts detected","conflicts":conflicts})
+            payload=json.dumps(ws,ensure_ascii=False)
+            with connect() as c:c.execute("INSERT INTO workspace(id,payload,updated,version) VALUES(1,?,CURRENT_TIMESTAMP,1) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated=CURRENT_TIMESTAMP,version=workspace.version+1",(payload,))
+            audit(u["username"],"Workspace saved","Full workspace snapshot")
+            return self.send_json(200,{"ok":True})
+        except Exception as e:return self.send_json(400,{"error":str(e)})
+    def do_DELETE(self):
+        if self.path.split("?",1)[0]!="/api/workspace":return self.send_json(404,{"error":"Not found"})
+        u=self.user("admin")
+        if not u:return
+        with connect() as c:c.execute("UPDATE workspace SET payload=?,updated=CURRENT_TIMESTAMP,version=version+1 WHERE id=1",(json.dumps(default_workspace()),))
+        audit(u["username"],"Workspace reset","Workspace cleared")
+        return self.send_json(200,{"ok":True})
+
+def report_summary(ws):
+    def rows(k):return ws.get(k,[]) if isinstance(ws.get(k,[]),list) else []
+    def total(k,field):
+        amount=sum((Decimal(str(x.get(field,0) or 0)) for x in rows(k) if isinstance(x,dict)),Decimal("0"))
+        return format(amount.quantize(Decimal("0.01")),"f")
+    return {"projects":len(rows("projects")),"cast":len(rows("cast")),"crew":len(rows("crew")),"shoot_days":len(rows("schedules")),"production_reports":len(rows("production")),"approved_budget_ugx":total("budgets","approved"),"commitments_ugx":total("commitments","amount"),"expenses_ugx":total("expenses","amount"),"payments_ugx":total("payments","amount"),"deliverables":len(rows("deliverables")),"festivals":len(rows("festivals")),"distribution_leads":len(rows("distribution")),"issues":len(rows("issues"))}
+
+def reset_admin_password(username,password):
+    if len(password)<12:raise SystemExit("Password must be at least 12 characters.")
+    salt,ph=password_hash(password)
+    with connect() as c:
+        cur=c.execute("UPDATE users SET pass_hash=?,salt=?,active=1 WHERE username=?",(ph,salt,username))
+        if not cur.rowcount:raise SystemExit("Admin user not found; start server once to initialize the database.")
+    print("Password updated. Existing sessions invalidated on next login.")
+
+def backup_db():
+    folder=ROOT/"backups";folder.mkdir(exist_ok=True);dest=folder/("fpms-backup-"+datetime.now().strftime("%Y%m%d-%H%M%S")+".sqlite3")
+    with connect() as c:
+        t=sqlite3.connect(dest);c.backup(t);t.close()
+    print("Backup created:",dest)
+
+def getpass_input(prompt):
+    import getpass
+    return getpass.getpass(prompt)
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--reset-admin-password",action="store_true")
+    parser.add_argument("--backup",action="store_true")
+    parser.add_argument("--restore",help="Restore a database backup file; server must be stopped")
+    args=parser.parse_args()
+    init_db()
+    if args.reset_admin_password:
+        reset_admin_password(ADMIN_USER,getpass_input("New administrator password: "));sys.exit(0)
+    if args.backup:backup_db();sys.exit(0)
+    if args.restore:
+        source=Path(args.restore).resolve()
+        backup_root=(ROOT/"backups").resolve()
+        if backup_root not in source.parents or not source.is_file() or source.suffix not in (".sqlite3",".db"):
+            raise SystemExit("Restore source must be a .sqlite3/.db file inside the project's backups folder.")
+        target=sqlite3.connect(source)
+        try:
+            check=target.execute("PRAGMA integrity_check").fetchone()
+            if not check or check[0]!="ok": raise SystemExit("Backup database failed integrity_check.")
+        finally: target.close()
+        if DB_PATH.exists(): shutil.copy2(DB_PATH,DB_PATH.with_suffix(".pre-restore-"+datetime.now().strftime("%Y%m%d-%H%M%S")+".sqlite3"))
+        shutil.copy2(source,DB_PATH)
+        print("Database restored from",source);sys.exit(0)
+    print(f"FPMS server running at http://127.0.0.1:8080 | admin={ADMIN_USER}")
+    ThreadingHTTPServer((os.getenv("FPMS_HOST","127.0.0.1"),int(os.getenv("FPMS_PORT","8080"))),Handler).serve_forever()

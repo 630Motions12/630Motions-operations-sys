@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, ScrollText } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDateTime } from '../lib/format';
 import type { PageMeta, Row } from '../lib/types';
 import { DataTable } from '../components/DataTable';

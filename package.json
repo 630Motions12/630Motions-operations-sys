@@ -5,16 +5,20 @@
   "description": "630 Motions full-stack operations, finance and payroll management system",
   "workspaces": [
     "server",
-    "client"
+    "client",
+    "film-production-portal"
   ],
   "scripts": {
-    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev:server\" \"npm run dev:client\"",
+    "dev": "concurrently -n api,web,film -c yellow,cyan,magenta \"npm run dev:server\" \"npm run dev:client\" \"npm run dev:film-exact\"",
+    "dev:film-exact": "node film-production-portal/exact-system/crm-link.cjs",
     "dev:server": "npm run dev --workspace server",
     "dev:client": "npm run dev --workspace client",
-    "build": "npm run build --workspace client && npm run build --workspace server",
-    "start": "npm run start --workspace server",
+    "dev:film": "npm run dev --workspace @630motions/film-production-portal",
+    "build": "npm run build --workspace client && npm run build --workspace @630motions/film-production-portal && npm run build --workspace server",
+    "start": "concurrently -n api,film -c yellow,magenta \"npm run start --workspace server\" \"npm run start:film-exact\"",
+    "start:film-exact": "node film-production-portal/exact-system/crm-link.cjs",
     "deploy": "bash deploy/install.sh",
-    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace client",
+    "typecheck": "npm run typecheck --workspace server && npm run typecheck --workspace client && npm run typecheck --workspace @630motions/film-production-portal",
     "test": "npm run test --workspace server",
     "test:watch": "npm run test:watch --workspace server",
     "db:migrate": "npm run db:migrate --workspace server",
@@ -22,6 +26,7 @@
     "db:seed": "npm run db:catalog --workspace server",
     "db:setup-admin": "npm run db:setup-admin --workspace server",
     "db:setup": "npm run db:migrate --workspace server && npm run db:catalog --workspace server",
+    "db:import-existing": "node node_modules/typescript/bin/tsc -p server/tsconfig.json && node server/dist/scripts/import-existing-db.js",
     "db:check": "npm run db:check --workspace server",
     "db:backup": "npm run db:backup --workspace server",
     "db:restore": "npm run db:restore --workspace server",

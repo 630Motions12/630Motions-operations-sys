@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileDown, FileText, KeyRound, LogOut, Save, ShieldCheck, Trash2, Upload, UserCircle } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { imageToDataUrl } from '../lib/files';
 import { useAuth } from '../auth/AuthContext';
 import { useLookups } from '../components/LookupContext';

@@ -19,9 +19,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['name'], 'idx_clients_name');
     t.index(['status'], 'idx_clients_status');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('projects', (t) => {
@@ -45,9 +42,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('service_id').references('id').inTable('services').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('owner_user_id').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('tasks', (t) => {
@@ -70,9 +64,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('service_id').references('id').inTable('services').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('project_id').references('id').inTable('projects').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('finance_transactions', (t) => {
@@ -103,9 +94,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('client_id').references('id').inTable('clients').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('approved_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('inventory_items', (t) => {
@@ -124,9 +112,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['status'], 'idx_inventory_status');
     t.index(['category'], 'idx_inventory_category');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('equipment_hires', (t) => {
@@ -153,9 +138,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('client_id').references('id').inTable('clients').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('project_id').references('id').inTable('projects').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('employees', (t) => {
@@ -181,9 +163,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('user_id').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('service_id').references('id').inTable('services').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('attendance_records', (t) => {
@@ -202,9 +181,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('employee_id').references('id').inTable('employees').onDelete('RESTRICT').onUpdate('CASCADE');
     t.foreign('user_id').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('leave_requests', (t) => {
@@ -227,9 +203,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('user_id').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('decided_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('quotations', (t) => {
@@ -251,9 +224,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('client_id').references('id').inTable('clients').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('project_id').references('id').inTable('projects').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('invoices', (t) => {
@@ -280,9 +250,6 @@ export async function up(knex: Knex): Promise<void> {
     t.foreign('client_id').references('id').inTable('clients').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('project_id').references('id').inTable('projects').onDelete('SET NULL').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.schema.createTable('receipts', (t) => {
@@ -300,9 +267,6 @@ export async function up(knex: Knex): Promise<void> {
     t.index(['receipt_date'], 'idx_receipts_date');
     t.foreign('invoice_id').references('id').inTable('invoices').onDelete('RESTRICT').onUpdate('CASCADE');
     t.foreign('created_by').references('id').inTable('users').onDelete('SET NULL').onUpdate('CASCADE');
-    t.engine('InnoDB');
-    t.charset(CHARSET);
-    t.collate(COLLATE);
   });
 
   await knex.raw('ALTER TABLE finance_transactions ADD CONSTRAINT chk_finance_amount CHECK (amount >= 0)');

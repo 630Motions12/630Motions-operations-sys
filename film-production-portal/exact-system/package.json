@@ -1,0 +1,17 @@
+{
+  "name": "630-motions-production-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "630 Motions production management starter with server-backed SQLite persistence",
+  "scripts": {
+    "start": "node crm-link.cjs",
+    "test": "node --test",
+    "check": "node --check server.cjs && node --check neon-database.cjs && node --check neon-sync-worker.cjs && node --check equipment.cjs && node --check app.js && node --check backup.cjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

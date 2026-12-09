@@ -8,31 +8,12 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import { env } from './config/env';
-import { db } from './db/knex';
+import { createApiController } from './controllers/api.controller';
 import { logger } from './lib/logger';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
 import { requestContext } from './middleware/request-context.middleware';
-import { attendanceRouter } from './modules/attendance/attendance.routes';
-import { auditRouter } from './modules/audit/audit.routes';
-import { authRouter } from './modules/auth/auth.routes';
-import { checklistsRouter } from './modules/checklists/checklists.routes';
-import { clientsRouter } from './modules/clients/clients.routes';
-import { dashboardRouter } from './modules/dashboard/dashboard.routes';
-import { feedbackRouter } from './modules/feedback/feedback.routes';
-import { financeRouter } from './modules/finance/finance.routes';
-import { hiresRouter } from './modules/hires/hires.routes';
-import { inventoryRouter } from './modules/inventory/inventory.routes';
-import { leaveRouter } from './modules/leave/leave.routes';
-import { notificationsRouter } from './modules/notifications/notifications.routes';
-import { payrollRouter, taxSettingsRouter } from './modules/payroll/payroll.routes';
-import { peopleRouter } from './modules/people/people.routes';
-import { projectsRouter } from './modules/projects/projects.routes';
-import { publicRouter } from './modules/public/public.routes';
-import { reportsRouter } from './modules/reports/reports.routes';
-import { invoicesRouter, quotationsRouter, receiptsRouter } from './modules/sales/sales.routes';
-import { settingsRouter } from './modules/settings/settings.routes';
-import { tasksRouter } from './modules/tasks/tasks.routes';
-import { usersRouter } from './modules/users/users.routes';
+import { filmRouter } from './modules/film/film.routes';
+import { checkDatabaseConnection } from './services/database.service';
 
 export function createApp(): express.Express {
   const app = express();
@@ -81,10 +62,6 @@ export function createApp(): express.Express {
     }),
   );
   app.use(compression());
-  app.use(express.json({ limit: '2mb' }));
-  app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-  app.use(cookieParser());
-
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 1200,
@@ -109,10 +86,15 @@ export function createApp(): express.Express {
     message: { error: { code: 'rate_limited', message: 'Too many requests. Try again in a few minutes.' } },
   });
 
+  app.use('/api/film', apiLimiter, express.json({ limit: '15mb' }), filmRouter);
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+  app.use(cookieParser());
+
   app.get('/api/health', async (_req: Request, res: Response) => {
     const started = Date.now();
     try {
-      await db.raw('SELECT 1');
+      await checkDatabaseConnection();
       res.json({
         data: {
           status: 'ok',
@@ -126,38 +108,19 @@ export function createApp(): express.Express {
     }
   });
 
-  app.use('/api/auth', authLimiter, authRouter);
-  app.use('/api/public', publicLimiter, (_req, res, next) => {
-    res.setHeader('Referrer-Policy', 'no-referrer');
-    next();
-  }, publicRouter);
-  app.use('/api', apiLimiter);
-  app.use('/api/users', usersRouter);
-  app.use('/api/checklists', checklistsRouter);
-  app.use('/api/clients', clientsRouter);
-  app.use('/api/projects', projectsRouter);
-  app.use('/api/tasks', tasksRouter);
-  app.use('/api/feedback', feedbackRouter);
-  app.use('/api/notifications', notificationsRouter);
-  app.use('/api/finance', financeRouter);
-  app.use('/api/inventory', inventoryRouter);
-  app.use('/api/hires', hiresRouter);
-  app.use('/api/people', peopleRouter);
-  app.use('/api/attendance', attendanceRouter);
-  app.use('/api/leave', leaveRouter);
-  app.use('/api/quotations', quotationsRouter);
-  app.use('/api/invoices', invoicesRouter);
-  app.use('/api/receipts', receiptsRouter);
-  app.use('/api/payroll', payrollRouter);
-  app.use('/api/tax-settings', taxSettingsRouter);
-  app.use('/api/settings', settingsRouter);
-  app.use('/api/audit', auditRouter);
-  app.use('/api/dashboard', dashboardRouter);
-  app.use('/api/reports', reportsRouter);
+  app.use('/api', createApiController({ api: apiLimiter, auth: authLimiter, public: publicLimiter }));
 
   app.use('/api', notFoundHandler);
 
   const clientDist = path.resolve(__dirname, '../../client/dist');
+  const filmDist = path.resolve(__dirname, '../../film-production-portal/dist');
+  if (fs.existsSync(filmDist)) {
+    app.use('/film-production', express.static(filmDist, { index: false, maxAge: 0 }));
+    app.get(['/film-production', '/film-production/'], (_req, res) => res.sendFile(path.join(filmDist, 'index.html')));
+  } else if (env.isProduction) {
+    logger.warn({ filmDist }, 'Film production client build not found. Run npm run build before starting in production.');
+  }
+
   if (fs.existsSync(clientDist)) {
     const hashedAssetPattern = /(?:^|[/\\])[^/\\]+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/;
     const assetExtensionPattern = /\.(?:html?|js|mjs|cjs|css|map|json|txt|xml|svg|png|jpe?g|gif|webp|avif|ico|webmanifest|woff2?|ttf|otf|eot|wasm|pdf|mp4|webm|mp3|wav)$/i;

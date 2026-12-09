@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { currentMonth, formatDate, formatMonth, formatMoney } from '../lib/format';
 import { useLookups } from '../components/LookupContext';
 import { Button, Card, CardHeader, ErrorState, Field, Loader, Meter, PageHeader } from '../components/ui';

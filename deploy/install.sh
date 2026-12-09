@@ -25,7 +25,7 @@ if [ ! -f server/.env ]; then
   exit 1
 fi
 
-if grep -Eq '^(MYSQL_PASSWORD|JWT_ACCESS_SECRET|JWT_REFRESH_SECRET)=replace|^CLIENT_ORIGIN=https://portal\.example\.com' server/.env; then
+if grep -Eq '^DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME|^(JWT_ACCESS_SECRET|JWT_REFRESH_SECRET)=replace|^CLIENT_ORIGIN=https://portal\.example\.com' server/.env; then
   printf 'Replace the placeholder values in server/.env before deploying.\n' >&2
   exit 1
 fi

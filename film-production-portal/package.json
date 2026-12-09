@@ -1,0 +1,16 @@
+{
+  "name": "@630motions/film-production-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit --noCheck --target ES2022 --module ESNext --moduleResolution Bundler --lib ES2022,DOM src/main.ts src/app.ts src/vite-env.d.ts",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.4",
+    "typescript": "^5.9.2"
+  }
+}

@@ -2,6 +2,7 @@ import request from 'supertest';
 import { app } from '../app';
 import { closeDatabase, db } from '../db/knex';
 import { logger } from '../lib/logger';
+import { env } from '../config/env';
 
 interface Step {
   name: string;
@@ -13,8 +14,9 @@ const steps: Step[] = [
     name: 'Database connectivity',
     run: async () => {
       await db.raw('SELECT 1');
-      const [row] = (await db.raw('SELECT VERSION() AS version, DATABASE() AS name')) as unknown as [{ version: string; name: string }[]];
-      return `MySQL ${row[0]!.version}, database ${row[0]!.name}`;
+      const result = await db.raw('SELECT version() AS version, current_database() AS name');
+      const row = (result as unknown as { rows: { version: string; name: string }[] }).rows[0]!;
+      return `PostgreSQL ${row.version}, database ${row.name}`;
     },
   },
   {
@@ -40,10 +42,10 @@ const steps: Step[] = [
         if (!(await db.schema.hasColumn('submissions', column))) throw new Error(`Daily checklist column submissions.${column} is missing.`);
       }
       if (!(await db.schema.hasColumn('submission_responses', 'is_na'))) throw new Error('Checklist N/A column submission_responses.is_na is missing.');
-      const [uniqueEntry] = (await db.raw(
-        "SELECT COUNT(*) AS count FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'submissions' AND INDEX_NAME = 'uq_submissions_entry_key' AND NON_UNIQUE = 0 AND COLUMN_NAME = 'entry_key'",
-      )) as unknown as [{ count: string }[]];
-      if (!Number(uniqueEntry[0]?.count)) throw new Error('Unique daily checklist entry key is missing.');
+      const uniqueEntry = (await db.raw(
+        "SELECT COUNT(*) AS count FROM pg_indexes WHERE schemaname = current_schema() AND tablename = 'submissions' AND indexname = 'uq_submissions_entry_key' AND indexdef ILIKE '%UNIQUE%' AND indexdef ILIKE '%entry_key%'",
+      )) as unknown as { rows: { count: string }[] };
+      if (!Number(uniqueEntry.rows[0]?.count)) throw new Error('Unique daily checklist entry key is missing.');
       return `${services.count} services, ${sections.count} sections, ${items.count} items; daily checklist schema verified`;
     },
   },

@@ -304,9 +304,9 @@ function financeTrendRows() {
     .where({ approval_status: 'Approved' })
     .whereNot({ status: 'Void' })
     .where('txn_date', '>=', from)
-    .select(db.raw("DATE_FORMAT(txn_date, '%Y-%m') as month"), 'txn_type')
+    .select(db.raw("to_char(txn_date, 'YYYY-MM') as month"), 'txn_type')
     .sum({ total: 'amount' })
-    .groupByRaw("DATE_FORMAT(txn_date, '%Y-%m'), txn_type");
+    .groupByRaw("to_char(txn_date, 'YYYY-MM'), txn_type");
 }
 
 async function invoicesOutstanding(today: string) {

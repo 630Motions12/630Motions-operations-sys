@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, onAuthExpired, refreshSession, setAccessToken } from '../lib/api';
+import { api, onAuthExpired, refreshSession, setAccessToken } from '../api';
 import { queryClient } from '../lib/queryClient';
 import type { AuthUser } from '../lib/types';
 

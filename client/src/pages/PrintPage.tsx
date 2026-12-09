@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer } from 'lucide-react';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDate, formatMoney, formatMonth } from '../lib/format';
 import type { Row } from '../lib/types';
 import { DocHead, type CompanyDoc } from '../components/DocHead';

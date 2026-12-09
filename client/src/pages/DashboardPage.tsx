@@ -19,7 +19,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDate, formatDateTime, formatMoney, formatMonth, formatWeekRange, percent, statusTone, titleCase } from '../lib/format';
 import { useAuth } from '../auth/AuthContext';
 import { Badge, Button, Card, CardHeader, Loader, ErrorState, PageHeader, StatusBadge } from '../components/ui';

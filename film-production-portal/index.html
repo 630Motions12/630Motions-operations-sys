@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>630 Motions | Film Production Portal</title>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">FP</div>
+      <div><strong>630 MOTIONS</strong><small>FILM PRODUCTION PORTAL</small></div>
+    </div>
+    <div class="workspace-label">OPERATIONS</div>
+    <nav id="mainNav">
+      <button class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
+      <div class="nav-group-label">PRODUCTION</div>
+      <button class="nav-item" data-view="projects"><span>▣</span> Projects</button>
+      <button class="nav-item" data-view="development"><span>✎</span> Development</button>
+      <button class="nav-item" data-view="cast"><span>♟</span> Cast</button>
+      <button class="nav-item" data-view="crew"><span>♙</span> Crew</button>
+      <button class="nav-item" data-view="equipment"><span>▤</span> Equipment</button>
+      <button class="nav-item" data-view="locations"><span>⌖</span> Locations & Contracts</button>
+      <button class="nav-item" data-view="scheduling"><span>▦</span> Scheduling</button>
+      <button class="nav-item" data-view="production"><span>◉</span> Production Reports</button>
+      <div class="nav-group-label">MANAGEMENT</div>
+      <button class="nav-item" data-view="finance"><span>＄</span> Finance</button>
+      <button class="nav-item" data-view="post"><span>▧</span> Post-production</button>
+      <button class="nav-item" data-view="marketing"><span>↗</span> Marketing & Distribution</button>
+      <button class="nav-item" data-view="milestone4"><span>🎬</span> Milestone 4 Hub</button>
+      <button class="nav-item" data-view="issues"><span>⚑</span> Issues & Audit</button>
+      <button class="nav-item" data-view="reports"><span>▤</span> Reports & PDF</button>
+      <div class="nav-group-label">SYSTEM</div>
+      <a class="nav-item shared-system-link" id="sharedSystemLink" href="#" target="_blank" rel="noopener noreferrer"><span>↗</span> Shared team system</a>
+      <button class="nav-item" data-view="settings"><span>⚙</span> Settings & Data</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-chip"><div class="avatar">PM</div><div><strong>Production Manager</strong><small>Production workspace</small></div></div>
+      <div class="offline-note"><i></i> Awaiting server sign-in</div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu">☰</button>
+      <div class="breadcrumb"><span>Operations</span><b>/</b><strong id="pageName">Overview</strong></div>
+      <div class="top-actions">
+        <span class="today" id="todayLabel"></span>
+        <button class="icon-btn" title="Notifications" id="notifyBtn">♧</button>
+        <button class="top-user"><span class="avatar small">PM</span><span>Production Manager</span>⌄</button>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+    <footer class="app-footer">630 MOTIONS FILM PRODUCTION PORTAL <span>•</span> Role-based access</footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <section class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head"><div><p class="eyebrow" id="modalEyebrow">RECORD MANAGEMENT</p><h2 id="modalTitle">Add record</h2></div><button class="close-btn" id="closeModal">×</button></div>
+    <form id="recordForm"><div class="form-grid" id="formFields"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="cancelModal">Cancel</button><button class="btn btn-primary" type="submit">Save record</button></div></form>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,9 +1,9 @@
 # 630 Motions — Unified Operations & Client Collaboration
 
-A full-stack TypeScript and MySQL system combining the 630 Motions operations, finance and payroll platform with team task coordination, client feedback and project update sharing.
+A full-stack TypeScript system combining the 630 Motions operations, finance and payroll platform, team collaboration, and the film production portal.
 
 - **Frontend:** React 19, TypeScript, Vite, React Router and TanStack Query
-- **Backend:** Node.js, Express 5, TypeScript, Knex and MySQL 8
+- **Backend:** Node.js, Express 5, TypeScript, Knex and PostgreSQL (Neon)
 - **Authentication:** JWT access tokens and rotating HttpOnly refresh cookies
 - **No sample records:** no users, clients, projects, invoices, employees or other business records are preloaded
 
@@ -39,7 +39,8 @@ Managers and administrators use **Daily coverage** to monitor every staff member
 
 - Node.js 20 or newer
 - npm 10 or newer
-- MySQL 8.0 or newer
+- PostgreSQL 15+ (Neon recommended)
+- Node.js 22 or newer for the one-time SQLite data import
 
 ## Install
 
@@ -51,7 +52,13 @@ Copy-Item server\.env.example server\.env
 notepad server\.env
 ```
 
-Configure MySQL and set long, different values for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`. Never commit `server/.env`.
+Set the pooled PostgreSQL connection string from Neon in `DATABASE_URL` and keep `server/.env` private. Set long, different values for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.
+
+## PostgreSQL alignment and existing data
+
+The CRM and film portal now use the same TypeScript/Express application and PostgreSQL connection. Film records use dedicated `film_*` tables, separate film logins and role checks. The film screens and styles remain in place and open under `/film-production/`.
+
+The CRM’s existing MySQL records and the film portal’s existing SQLite records have not been copied yet. Keep both source files/databases and their backups intact until the Neon import is completed and verified. The old Python FPMS server is retained only as a recovery reference; the new portal frontend and API are TypeScript.
 
 ## Database and first administrator
 
@@ -59,6 +66,16 @@ Configure MySQL and set long, different values for `JWT_ACCESS_SECRET` and `JWT_
 npm run db:migrate
 npm run db:catalog
 ```
+
+For an existing CRM and film system, run the importer after `db:migrate` and before the first production login:
+
+```powershell
+npm run db:import-existing
+```
+
+The importer reads the source CRM MySQL connection from the existing `MYSQL_*` entries in `server/.env` and the current `film-production-portal/data/fpms.sqlite3` database. It imports CRM records and film users, workspace data, audits, finance entries and related records into Neon. It preserves existing account password hashes, skips MySQL migration bookkeeping, and refuses to write if any application table in Neon already contains records. It does not import old SQLite backup files. Keep the source databases and their backups unchanged until you have checked the imported data and login access.
+
+For a brand-new empty system, use `db:catalog` and create the first administrator as described below; do not run the existing-data importer.
 
 `db:catalog` installs only service lines, checklist templates and checklist prompts. It is safe to run more than once and never creates accounts or business records.
 
@@ -99,21 +116,36 @@ npm start
 
 The production API serves the compiled client from `client/dist`. Use HTTPS and set `COOKIE_SECURE=true` in production.
 
-## Production deployment on an Ubuntu VPS
+### Film production portal
 
-Use a domain, an Ubuntu VPS with at least 2 GB RAM, Node.js 20 or newer, MySQL 8, Nginx and PM2. Keep MySQL and port 4000 private; expose only ports 80 and 443.
+The film portal is served by the unified TypeScript backend and opens at `/film-production/` on the same host as the CRM. Its API uses `/api/film/*` and stores production workspace data in dedicated PostgreSQL tables. In development, `npm run dev` starts the CRM frontend on port 5173, the film frontend on port 5180, and the API on port 4000. The CRM Operations navigation continues to show the link only to administrators and users assigned to Photography & Videography (`photo`) or Film Production (`film`).
+
+On Windows, start all three development servers with:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\film-production-portal\Start-FPMS.ps1"
+```
+
+The film development frontend is available at `http://localhost:5173/film-production/` through the CRM frontend proxy. The production build serves both applications from one Node.js API process.
+
+### Shared team system
+
+The CRM Operations navigation also links to the separate shared team system for administrators and users assigned to Software Development (`software`) or Website Services (`website`). Its default URL is port 4100 on the same host; configure `VITE_SHARED_SYSTEM_URL` in `client/.env.local` for another deployment and rebuild the client. The CRM and shared system retain separate accounts and databases; this link does not provide single sign-on.
+
+## Production deployment on an Index Hosting VPS
+
+Use an Index Hosting VPS with Ubuntu, Node.js 20 or newer, Nginx and PM2. Keep the API port private behind Nginx and use Neon PostgreSQL for both applications.
 
 1. Upload the project to `/opt/630motions`.
-2. Create the production MySQL database and a dedicated database user.
-3. Copy `deploy/env.production.example` to `server/.env`, replace every placeholder and restrict its permissions:
+2. Copy `deploy/env.production.example` to `server/.env`, replace every placeholder (including the Neon PostgreSQL URL) and restrict its permissions:
 
    ```bash
    cp deploy/env.production.example server/.env
    chmod 600 server/.env
    ```
 
-4. Set `CLIENT_ORIGIN` to the exact HTTPS domain, keep `COOKIE_SECURE=true`, set `TRUST_PROXY=1`, and generate different JWT secrets with `openssl rand -hex 48`.
-5. Run the deployment script:
+3. Set `CLIENT_ORIGIN` to the exact HTTPS domain, keep `COOKIE_SECURE=true`, set `TRUST_PROXY=1`, and generate different JWT secrets with `openssl rand -hex 48`.
+4. Run the deployment script:
 
    ```bash
    chmod +x deploy/install.sh
@@ -121,16 +153,16 @@ Use a domain, an Ubuntu VPS with at least 2 GB RAM, Node.js 20 or newer, MySQL 8
    ```
 
    The script installs locked dependencies, builds both applications, applies migrations, installs the checklist catalog and starts PM2 using `deploy/ecosystem.config.cjs`.
-6. For a brand-new empty database, set the commented `INITIAL_ADMIN_*` values in `server/.env`, run `npm run db:setup-admin`, then remove those values from the file.
-7. Enable PM2 on reboot:
+5. For a brand-new empty database, set the commented `INITIAL_ADMIN_*` values in `server/.env`, run `npm run db:setup-admin`, then remove those values from the file.
+6. Enable PM2 on reboot:
 
    ```bash
    sudo pm2 startup
    ```
 
-8. Copy `deploy/nginx.conf.example` to the Nginx sites directory, replace `portal.example.com` with the real domain, test the configuration and reload Nginx.
-9. Install HTTPS with `sudo certbot --nginx -d your-domain.example`.
-10. Confirm `https://your-domain.example/api/health` returns a healthy response, then create fresh project feedback links from the production portal.
+7. Copy `deploy/nginx.conf.example` to the Nginx sites directory, replace `portal.example.com` with the real domain, test the configuration and reload Nginx.
+8. Install HTTPS with `sudo certbot --nginx -d your-domain.example`.
+9. Confirm `https://your-domain.example/api/health` and `/api/film/health` return healthy responses, then create fresh project feedback links from the production portal.
 
 When moving an existing database, import a trusted SQL backup before starting the application and do not run `db:setup-admin`. Existing password hashes and records are preserved. Generate new production feedback links instead of sharing old `localhost` links.
 
@@ -154,7 +186,7 @@ Restoring overwrites the configured database, so take a fresh backup first and r
 npm run db:restore -- server/var/backups/630motions-YYYYMMDDTHHMMSSZ.sql --yes
 ```
 
-Set `MYSQLDUMP_PATH`, `MYSQL_PATH` or `BACKUP_RETENTION` in `server/.env` when the defaults are not suitable. Never commit `.env` files or database backups.
+Set `PG_DUMP_PATH`, `PSQL_PATH` or `BACKUP_RETENTION` in `server/.env` when the defaults are not suitable. Never commit `.env` files or database backups.
 
 ## Client feedback workflow
 
@@ -198,10 +230,15 @@ Automatic database reset is intentionally disabled. To start over, create a sepa
 ## Project structure
 
 ```text
+client/src/api/         Frontend HTTP API client
+client/src/components/  Shared React components
+client/src/lib/         Shared frontend helpers and types
 client/                 React + TypeScript frontend
 server/                 Express + TypeScript API
-  src/db/migrations/    MySQL schema migrations
-  src/modules/          Operations, collaboration, feedback and notification modules
+  src/controllers/      HTTP controller that mounts API feature modules
+  src/modules/          Operations, collaboration and workflow feature modules
+  src/services/         Shared application services
+  src/db/migrations/    Database schema migrations
   src/scripts/          Migration, catalog, administrator setup, backup and verification scripts
   tests/                Vitest tests
 deploy/                 Production environment, PM2 and Nginx templates

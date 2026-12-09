@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { finished } from 'node:stream/promises';
 import { env } from '../config/env';
-import { createMySqlOptionsFile, removeMySqlOptionsFile, resolveMySqlExecutable } from './mysql-cli';
+import { postgresEnvironment, resolvePostgresExecutable } from './postgres-cli';
 
 const backupDirectory = path.resolve(__dirname, '../../var/backups');
 
@@ -32,25 +32,15 @@ async function main(): Promise<void> {
   await fsp.mkdir(backupDirectory, { recursive: true, mode: 0o700 });
   const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const outputPath = path.join(backupDirectory, `${database}-${timestamp}.sql`);
-  const optionsFile = await createMySqlOptionsFile();
-  const executable = resolveMySqlExecutable('MYSQLDUMP_PATH', 'mysqldump');
   const output = fs.createWriteStream(outputPath, { flags: 'wx', mode: 0o600 });
   const outputFinished = finished(output);
   void outputFinished.catch(() => undefined);
   let child: ReturnType<typeof spawn> | undefined;
 
   try {
-    child = spawn(executable, [
-      `--defaults-extra-file=${optionsFile}`,
-      '--single-transaction',
-      '--quick',
-      '--routines',
-      '--events',
-      '--triggers',
-      '--hex-blob',
-      '--no-tablespaces',
-      database,
-    ], { stdio: ['ignore', 'pipe', 'pipe'] });
+    child = spawn(resolvePostgresExecutable('PG_DUMP_PATH', 'pg_dump'), [
+      '--no-owner', '--no-acl', '--format=p', '--dbname', database,
+    ], { stdio: ['ignore', 'pipe', 'pipe'], env: postgresEnvironment() });
 
     let stderr = '';
     child.stderr?.on('data', (chunk: Buffer) => {
@@ -63,7 +53,7 @@ async function main(): Promise<void> {
       child!.once('close', (code) => resolve(code ?? 1));
     });
     await outputFinished;
-    if (exitCode !== 0) throw new Error(`mysqldump exited with code ${exitCode}: ${stderr.trim()}`);
+    if (exitCode !== 0) throw new Error(`pg_dump exited with code ${exitCode}: ${stderr.trim()}`);
 
     const removed = await pruneBackups(database);
     console.log(`Database backup created: ${outputPath}`);
@@ -73,7 +63,6 @@ async function main(): Promise<void> {
     await fsp.unlink(outputPath).catch(() => undefined);
     throw error;
   } finally {
-    await removeMySqlOptionsFile(optionsFile);
   }
 }
 

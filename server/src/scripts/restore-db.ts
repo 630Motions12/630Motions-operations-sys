@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { postgresEnvironment, resolvePostgresExecutable } from './postgres-cli';
 import { env } from '../config/env';
-import { createMySqlOptionsFile, removeMySqlOptionsFile, resolveMySqlExecutable } from './mysql-cli';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -19,13 +19,10 @@ async function main(): Promise<void> {
   const stat = await fsp.stat(backupPath);
   if (!stat.isFile() || stat.size === 0) throw new Error('The backup must be a non-empty SQL file.');
 
-  const optionsFile = await createMySqlOptionsFile();
-  const executable = resolveMySqlExecutable('MYSQL_PATH', 'mysql');
   const input = fs.createReadStream(backupPath);
-
   try {
-    const child = spawn(executable, [`--defaults-extra-file=${optionsFile}`, database], {
-      stdio: [input, 'inherit', 'pipe'],
+    const child = spawn(resolvePostgresExecutable('PSQL_PATH', 'psql'), ['--no-psqlrc', '--set', 'ON_ERROR_STOP=1', '--dbname', database], {
+      stdio: [input, 'inherit', 'pipe'], env: postgresEnvironment(),
     });
     let inputError: Error | null = null;
     input.on('error', (error) => {
@@ -41,11 +38,10 @@ async function main(): Promise<void> {
       child.once('close', (code) => resolve(code ?? 1));
     });
     if (inputError) throw inputError;
-    if (exitCode !== 0) throw new Error(`mysql exited with code ${exitCode}: ${stderr.trim()}`);
+    if (exitCode !== 0) throw new Error(`psql exited with code ${exitCode}: ${stderr.trim()}`);
     console.log(`Database restored from: ${backupPath}`);
   } finally {
     input.destroy();
-    await removeMySqlOptionsFile(optionsFile);
   }
 }
 

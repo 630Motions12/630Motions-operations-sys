@@ -1,0 +1,17 @@
+PRAGMA foreign_keys = ON;
+BEGIN IMMEDIATE;
+CREATE TABLE mail_messages (id TEXT PRIMARY KEY,sender_id TEXT NOT NULL REFERENCES users(id),subject TEXT NOT NULL DEFAULT '',body TEXT NOT NULL DEFAULT '',project_id TEXT REFERENCES projects(id),is_project_shared INTEGER NOT NULL DEFAULT 0 CHECK(is_project_shared IN (0,1)),important INTEGER NOT NULL DEFAULT 0 CHECK(important IN (0,1)),status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','sent')),created_at TEXT NOT NULL,updated_at TEXT NOT NULL,sent_at TEXT,CHECK(is_project_shared=0 OR project_id IS NOT NULL),CHECK((status='draft' AND sent_at IS NULL) OR (status='sent' AND sent_at IS NOT NULL)));
+CREATE INDEX mail_messages_sender ON mail_messages(sender_id,status,updated_at DESC);
+CREATE INDEX mail_messages_project_shared ON mail_messages(project_id,is_project_shared,sent_at DESC);
+CREATE TABLE mail_message_recipients (message_id TEXT NOT NULL REFERENCES mail_messages(id),user_id TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(message_id,user_id));
+CREATE INDEX mail_recipient_user ON mail_message_recipients(user_id,message_id);
+CREATE TABLE mailbox_entries (id TEXT PRIMARY KEY,message_id TEXT NOT NULL REFERENCES mail_messages(id),user_id TEXT NOT NULL REFERENCES users(id),mailbox TEXT NOT NULL CHECK(mailbox IN ('drafts','sent','inbox')),folder TEXT NOT NULL CHECK(folder IN ('drafts','sent','inbox','archive','trash')),previous_folder TEXT CHECK(previous_folder IN ('sent','inbox','archive')),is_read INTEGER NOT NULL DEFAULT 0 CHECK(is_read IN (0,1)),created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(message_id,user_id));
+CREATE INDEX mailbox_user_folder ON mailbox_entries(user_id,folder,updated_at DESC);
+CREATE INDEX mailbox_unread ON mailbox_entries(user_id,folder,is_read);
+CREATE TABLE project_admin_assignments (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),project_id TEXT NOT NULL REFERENCES projects(id),assigned_by TEXT NOT NULL REFERENCES users(id),assigned_at TEXT NOT NULL,starts_at TEXT NOT NULL,expires_at TEXT,status TEXT NOT NULL CHECK(status IN ('Active','Suspended','Revoked','Expired')),reason TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE INDEX project_admin_active ON project_admin_assignments(user_id,project_id,status,expires_at);
+CREATE UNIQUE INDEX project_admin_scope_active_unique ON project_admin_assignments(user_id,project_id) WHERE status IN ('Active','Suspended');
+CREATE TABLE project_admin_assignment_events (id TEXT PRIMARY KEY,assignment_id TEXT NOT NULL REFERENCES project_admin_assignments(id),actor_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL CHECK(action IN ('created','edited','suspended','reactivated','revoked','expired')),reason TEXT NOT NULL DEFAULT '',before_json TEXT,after_json TEXT NOT NULL,occurred_at TEXT NOT NULL);
+CREATE INDEX project_admin_history ON project_admin_assignment_events(assignment_id,occurred_at DESC);
+PRAGMA user_version = 13;
+COMMIT;

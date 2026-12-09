@@ -166,9 +166,9 @@ financeRouter.get(
         .groupByRaw("COALESCE(NULLIF(TRIM(category), ''), 'Uncategorised')"),
       base()
         .where({ txn_type: 'Expense' })
-        .select(db.raw("DATE_FORMAT(txn_date, '%Y-%m-%d') as day"))
+        .select(db.raw("to_char(txn_date, 'YYYY-MM-DD') as day"))
         .sum({ total: 'amount' })
-        .groupByRaw("DATE_FORMAT(txn_date, '%Y-%m-%d')")
+        .groupByRaw("to_char(txn_date, 'YYYY-MM-DD')")
         .orderBy('day'),
     ]);
 

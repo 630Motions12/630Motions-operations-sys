@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { api, errorMessage } from '../lib/api';
+import { api, errorMessage } from '../api';
 import { formatDateTime } from '../lib/format';
 import type { Feedback, FeedbackReply, FeedbackStatus, PageMeta, Row } from '../lib/types';
 import { DataTable, type Column } from '../components/DataTable';

@@ -49,9 +49,9 @@ reportsRouter.get(
 
     const [monthly, categories, totals] = await Promise.all([
       base()
-        .select(db.raw("DATE_FORMAT(txn_date, '%Y-%m') as month"), 'txn_type')
+        .select(db.raw("to_char(txn_date, 'YYYY-MM') as month"), 'txn_type')
         .sum({ total: 'amount' })
-        .groupByRaw("DATE_FORMAT(txn_date, '%Y-%m'), txn_type")
+        .groupByRaw("to_char(txn_date, 'YYYY-MM'), txn_type")
         .orderBy('month'),
       base()
         .select('txn_type', db.raw("COALESCE(category, 'Uncategorised') as category"))
@@ -166,7 +166,7 @@ reportsRouter.get(
         'i.balance_due',
         'i.status',
         'c.name as client_record_name',
-        db.raw(`CASE WHEN i.status IN ('Paid', 'Void', 'Draft') THEN 0 ELSE GREATEST(DATEDIFF(CURDATE(), i.due_date), 0) END as days_overdue`),
+        db.raw(`CASE WHEN i.status IN ('Paid', 'Void', 'Draft') THEN 0 ELSE GREATEST(CURRENT_DATE - i.due_date, 0) END as days_overdue`),
       )
       .whereRaw('i.balance_due > 0')
       .whereNotIn('i.status', ['Draft', 'Paid', 'Void'])
@@ -217,7 +217,7 @@ reportsRouter.get(
     const { from, to } = resolveRange(req.query);
     const rows = await db('payroll_runs as r')
       .leftJoin('payroll_records as pr', 'pr.run_id', 'r.id')
-      .whereRaw('STR_TO_DATE(CONCAT(r.period, "-01"), "%Y-%m-%d") BETWEEN ? AND ?', [from, to])
+      .whereRaw("to_date(r.period || '-01', 'YYYY-MM-DD') BETWEEN ? AND ?", [from, to])
       .select('r.id', 'r.period', 'r.status', 'r.payment_date')
       .count({ employees: 'pr.id' })
       .sum({ gross: 'pr.gross_pay', deductions: 'pr.total_deductions', net: 'pr.net_pay', employerNssf: 'pr.employer_nssf' })
@@ -317,7 +317,7 @@ reportsRouter.get(
     } else if (type === 'payroll') {
       const records = (await db('payroll_runs as r')
         .leftJoin('payroll_records as pr', 'pr.run_id', 'r.id')
-        .whereRaw('STR_TO_DATE(CONCAT(r.period, "-01"), "%Y-%m-%d") BETWEEN ? AND ?', [from, to])
+        .whereRaw("to_date(r.period || '-01', 'YYYY-MM-DD') BETWEEN ? AND ?", [from, to])
         .select('r.period', 'r.status')
         .count({ employees: 'pr.id' })
         .sum({ gross: 'pr.gross_pay', deductions: 'pr.total_deductions', net: 'pr.net_pay' })
